@@ -26,22 +26,22 @@
     "items": [
       {
         "num": "01",
-        "title": "Play with a full squad every day",
-        "desc": "Solo queue is fine. Playing with five people who communicate is better. We have enough active members that you can always find a squad for ranked or casual at Manila hours.",
+        "title": "𝐏𝐋𝐀𝐘 𝐖𝐈𝐓𝐇 𝐗𝐈𝐕",
+        "desc": "Not every game has to be about winning. Sometimes it's about finding your next squad, laughing over random moments, meeting new people, and having fun with fellow XIV members along the way.",
         "image": "/assets/screens/shot-02.webp",
         "alt": "Clan squad gameplay"
       },
       {
         "num": "02",
-        "title": "Compete in scrims and clan wars",
-        "desc": "We run structured scrims twice a week and enter every clan war cycle. The war squad is selected on merit — show up consistently and perform, and you're on it.",
+        "title": "𝐗𝐈𝐕 𝐀𝐂𝐇𝐈𝐄𝐕𝐄𝐌𝐄𝐍𝐓𝐒",
+        "desc": "What makes XIV stand out is the drive of its members to keep improving and pushing their limits. Many actively pursue their spots on the server leaderboards and weapon rankings, while a strong number of competitive players continue to test their skills in tournaments, scrims, and other competitions.",
         "image": "/assets/screens/shot-03.webp",
         "alt": "Tournament scoreboard"
       },
       {
         "num": "03",
-        "title": "Get better by playing with better players",
-        "desc": "Our leadership includes Legendary-tier players who review VODs and give real feedback after scrims. If you want to improve, the tools are here.",
+        "title": "𝐋𝐈𝐅𝐄 𝐈𝐍 𝐗𝐈𝐕",
+        "desc": "XIV is more than just a community; it's a bond built beyond the game. Different personalities, shared memories, and friendships that grow stronger over time. XIV members are strong, loyal, and always ready to stand up for and protect one another, both in and outside the game.",
         "image": "/assets/screens/shot-04.webp",
         "alt": "Rank screen showing Legendary tier"
       }
