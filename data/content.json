@@ -49,18 +49,18 @@
   },
   "marquee": {
     "row1": [
-      "/assets/screens/shot-01.webp",
+      "/assets/860842778_1654311052803717_8785823097839897942_n.jpg",
       "/assets/screens/shot-02.webp",
-      "/assets/screens/shot-03.webp",
-      "/assets/screens/shot-04.webp",
-      "/assets/screens/shot-05.webp"
+      "/assets/863562484_937987985814452_7285186948096327704_n.png",
+      "/assets/858006179_2176064683261263_5310111113194231204_n.jpg",
+      "/assets/Screenshot 2026-11-10 064159.png"
     ],
     "row2": [
-      "/assets/screens/shot-06.webp",
-      "/assets/screens/shot-07.webp",
-      "/assets/screens/shot-08.webp",
-      "/assets/screens/shot-09.webp",
-      "/assets/screens/shot-10.webp"
+      "/assets/793580361_1083650080780835_7456846686736400167_n.jpg",
+      "/assets/795552813_1713105513281584_1721186774100646194_n.jpg",
+      "/assets/796235201_999182619807106_2435076532480669746_n.jpg",
+      "/assets/763308319_1634696345333264_3725429107538675641_n.jpg",
+      "/assets/859007223_1361070102568835_1954044686395744162_n.png"
     ]
   },
   "sections": {
@@ -78,7 +78,7 @@
     "scheduleLabel": "𝗠𝗢𝗡𝗧𝗛 𝗢𝗙 𝗗𝗘𝗖𝗘𝗠𝗕𝗘𝗥",
     "scheduleHeading": "𝐗𝐈𝐕 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐄𝐋𝐄𝐁𝐑𝐀𝐍𝐓𝐒",
     "scheduleNote": "Celebrating our members as they mark another year of life and new memories.",
-    "testimonialsLabel": "From the community",
+    "testimonialsLabel": "𝗙𝗥𝗢𝗠 𝗧𝗛𝗘 𝗖𝗢𝗠𝗠𝗨𝗡𝗜𝗧𝗬",
     "testimonialsHeading": "𝐖𝐎𝐑𝐃𝐒 𝐅𝐑𝐎𝐌 𝐎𝐔𝐑 𝐌𝐄𝐌𝐁𝐄𝐑𝐒"
   },
   "cta": {
