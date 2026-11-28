@@ -66,16 +66,16 @@
   "sections": {
     "featuresLabel": "𝗪𝗛𝗔𝗧 𝗪𝗘 𝗗𝗢",
     "featuresHeading": "𝐓𝐇𝐑𝐄𝐄 𝐓𝐇𝐈𝐍𝐆𝐒 𝐓𝐇𝐀𝐓 𝐃𝐄𝐅𝐈𝐍𝐄 𝐗𝐈𝐕",
-    "achievementsLabel": "Our record",
+    "achievementsLabel": "replace to birthday celebrant",
     "achievementsHeading": "Results, not promises.",
     "partnersLabel": "Partner clans & community links",
-    "rosterLabel": "The roster",
+    "rosterLabel": "𝗧𝗛𝗘 𝗥𝗢𝗦𝗧𝗘𝗥",
     "rosterHeading": "𝐗𝐈𝐕 𝐀𝐃𝐌𝐈𝐍 𝐓𝐄𝐀𝐌",
     "rosterButtonLabel": "See all members",
-    "postsLabel": "News & updates",
+    "postsLabel": "𝗡𝗘𝗪𝗦 𝗔𝗡𝗗 𝗨𝗣𝗗𝗔𝗧𝗘𝗦",
     "postsHeading": "𝐋𝐀𝐓𝐄𝐒𝐓 𝐅𝐑𝐎𝐌 𝐓𝐇𝐄 𝐁𝐋𝐎𝐆",
     "postsButtonLabel": "All posts",
-    "scheduleLabel": "𝗠𝗢𝗡𝗧𝗛 𝗢𝗙 𝗗𝗘𝗖𝗘𝗠𝗕𝗘𝗥",
+    "scheduleLabel": "remove this schedule section",
     "scheduleHeading": "𝐗𝐈𝐕 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐄𝐋𝐄𝐁𝐑𝐀𝐍𝐓𝐒",
     "scheduleNote": "Celebrating our members as they mark another year of life and new memories.",
     "testimonialsLabel": "𝗙𝗥𝗢𝗠 𝗧𝗛𝗘 𝗖𝗢𝗠𝗠𝗨𝗡𝗜𝗧𝗬",
@@ -90,7 +90,7 @@
         "url": "https://discord.gg/kNKZCcfXE"
       },
       {
-        "label": "Facebook group",
+        "label": "Facebook Page",
         "url": "https://www.facebook.com/katorsecommunity"
       }
     ]
