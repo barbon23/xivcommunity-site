@@ -64,8 +64,8 @@
     ]
   },
   "sections": {
-    "featuresLabel": "What we do",
-    "featuresHeading": "Three things that make the difference",
+    "featuresLabel": "𝗪𝗛𝗔𝗧 𝗪𝗘 𝗗𝗢",
+    "featuresHeading": "𝐓𝐇𝐑𝐄𝐄 𝐓𝐇𝐈𝐍𝐆𝐒 𝐓𝐇𝐀𝐓 𝐃𝐄𝐅𝐈𝐍𝐄 𝐗𝐈𝐕",
     "achievementsLabel": "Our record",
     "achievementsHeading": "Results, not promises.",
     "partnersLabel": "Partner clans & community links",
@@ -96,6 +96,6 @@
     ]
   },
   "footer": {
-    "brandDesc": "Katorse Community (XIV) is a Call of Duty: Mobile community based in the Philippines, established in 2025."
+    "brandDesc": "Katorse Community is a Call of Duty: Mobile community based in the Philippines, established in 2025."
   }
 }
