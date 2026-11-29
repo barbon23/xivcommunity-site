@@ -880,7 +880,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐃𝟒𝐑𝐇𝐊.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐃𝟒𝐑𝐇𝐊.png"
     },
     {
       "ign": "𝐃𝐄𝐊𝐗𝐈𝐔 𝐗𝐈𝐕",
@@ -891,7 +891,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐃𝐄𝐊𝐗𝐈𝐔.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐃𝐄𝐊𝐗𝐈𝐔.png"
     },
     {
       "ign": "𝐃𝐈𝐀 𝐗𝐈𝐕",
@@ -902,18 +902,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐃𝐈𝐀.png",
-      "idCard": ""
-    },
-    {
-      "ign": "𝐄𝐈𝐆𝐇𝐓 𝐗𝐈𝐕",
-      "role": "Compe",
-      "category": "XIV MEMBER",
-      "uid": "7291974547551551490",
-      "joinDate": "2026-11-05",
-      "verified": false,
-      "description": "",
-      "avatar": "/assets/members/𝐄𝐈𝐆𝐇𝐓.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐃𝐈𝐀.png"
     },
     {
       "ign": "𝐃𝐔𝐙𝐄𝐈 𝐗𝐈𝐕",
@@ -924,7 +913,18 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐃𝐔𝐙𝐄𝐈.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐃𝐔𝐙𝐄𝐈.png"
+    },
+    {
+      "ign": "𝐄𝐈𝐆𝐇𝐓 𝐗𝐈𝐕",
+      "role": "Compe",
+      "category": "XIV MEMBER",
+      "uid": "7291974547551551490",
+      "joinDate": "2026-11-05",
+      "verified": false,
+      "description": "",
+      "avatar": "/assets/members/𝐄𝐈𝐆𝐇𝐓.png",
+      "idCard": "/assets/idcards/𝐄𝐈𝐆𝐇𝐓.png"
     },
     {
       "ign": "𝐄𝐋𝐈 𝐗𝐈𝐕",
@@ -935,7 +935,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐄𝐋𝐈.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐄𝐋𝐈.png"
     },
     {
       "ign": "𝐄𝐒 𝐗𝐈𝐕",
