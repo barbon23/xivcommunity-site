@@ -605,7 +605,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝟑𝟑𝟑.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝟑𝟑𝟑.png"
     },
     {
       "ign": "𝐀𝐊𝐈 𝐗𝐈𝐕",
@@ -616,7 +616,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐀𝐊𝐈.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐀𝐊𝐈.png"
     },
     {
       "ign": "𝐀𝐍𝐑𝐘 𝐗𝐈𝐕",
@@ -627,7 +627,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐀𝐍𝐑𝐘.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐀𝐍𝐑𝐘.png"
     },
     {
       "ign": "𝐀𝐒𝐇 𝐗𝐈𝐕",
@@ -638,7 +638,18 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐀𝐒𝐇.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐀𝐒𝐇.png"
+    },
+    {
+      "ign": "𝐁𝐀𝐉𝐈 𝐗𝐈𝐕",
+      "role": "Casual",
+      "category": "XIV MEMBER",
+      "uid": "6967222634593386497",
+      "joinDate": "2026-09-25",
+      "verified": false,
+      "description": "",
+      "avatar": "/assets/members/𝐆𝐎𝐉𝐈.png",
+      "idCard": "/assets/idcards/𝐁𝐀𝐉𝐈.png"
     },
     {
       "ign": "𝐁𝐀𝐒𝐈𝐂 𝐗𝐈𝐕",
@@ -649,7 +660,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐁𝐀𝐒𝐈𝐂.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐁𝐀𝐒𝐈𝐂.png"
     },
     {
       "ign": "𝐁𝐄𝐍 𝐗𝐈𝐕",
@@ -1001,17 +1012,6 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐆𝐈𝐀𝐍.png",
-      "idCard": ""
-    },
-    {
-      "ign": "𝐆𝐎𝐉𝐈 𝐗𝐈𝐕",
-      "role": "Casual",
-      "category": "XIV MEMBER",
-      "uid": "6967222634593386497",
-      "joinDate": "2026-09-25",
-      "verified": false,
-      "description": "",
-      "avatar": "/assets/members/𝐆𝐎𝐉𝐈.png",
       "idCard": ""
     },
     {
