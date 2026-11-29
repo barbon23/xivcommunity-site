@@ -63,12 +63,6 @@
       "/assets/859007223_1361070102568835_1954044686395744162_n.png"
     ]
   },
-  "birthdays": {
-    "label": "Month of {month}",
-    "heading": "𝐗𝐈𝐕 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐄𝐋𝐄𝐁𝐑𝐀𝐍𝐓𝐒",
-    "sub": "Celebrating our members as they mark another year of life and new memories.",
-    "badge": "Enjoy your day!"
-  },
   "sections": {
     "featuresLabel": "𝗪𝗛𝗔𝗧 𝗪𝗘 𝗗𝗢",
     "featuresHeading": "𝐓𝐇𝐑𝐄𝐄 𝐓𝐇𝐈𝐍𝐆𝐒 𝐓𝐇𝐀𝐓 𝐃𝐄𝐅𝐈𝐍𝐄 𝐗𝐈𝐕",
@@ -84,6 +78,12 @@
     "scheduleNote": "All times in Philippine Standard Time (UTC+8). Check Discord for cancellations.",
     "testimonialsLabel": "𝗙𝗥𝗢𝗠 𝗧𝗛𝗘 𝗖𝗢𝗠𝗠𝗨𝗡𝗜𝗧𝗬",
     "testimonialsHeading": "𝐖𝐎𝐑𝐃𝐒 𝐅𝐑𝐎𝐌 𝐎𝐔𝐑 𝐌𝐄𝐌𝐁𝐄𝐑𝐒"
+  },
+  "birthdays": {
+    "label": "Month of {month}",
+    "heading": "𝐗𝐈𝐕 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐄𝐋𝐄𝐁𝐑𝐀𝐍𝐓𝐒",
+    "sub": "Celebrating our members as they mark another year of life and new memories.",
+    "badge": "𝗘𝗻𝗷𝗼𝘆 𝘆𝗼𝘂𝗿 𝗱𝗮𝘆! 🖤"
   },
   "cta": {
     "heading": "𝗝𝗢𝗜𝗡 𝗫𝗜𝗩 𝗧𝗛𝗥𝗢𝗨𝗚𝗛 𝗥𝗘𝗙𝗘𝗥𝗥𝗔𝗟𝗦 𝗢𝗡𝗟𝗬",
