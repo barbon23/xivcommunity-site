@@ -883,17 +883,6 @@
       "idCard": ""
     },
     {
-      "ign": "𝐃𝐄𝐀 𝐗𝐈𝐕",
-      "role": "Casual",
-      "category": "XIV MEMBER",
-      "uid": "6832340516474978305",
-      "joinDate": "2026-10-29",
-      "verified": false,
-      "description": "",
-      "avatar": "/assets/members/𝐃𝐄𝐀.png",
-      "idCard": ""
-    },
-    {
       "ign": "𝐃𝐄𝐊𝐗𝐈𝐔 𝐗𝐈𝐕",
       "role": "Compe",
       "category": "XIV MEMBER",
@@ -916,17 +905,6 @@
       "idCard": ""
     },
     {
-      "ign": "𝐃𝐔𝐙𝐄𝐈 𝐗𝐈𝐕",
-      "role": "Leaderboard",
-      "category": "XIV MEMBER",
-      "uid": "7018294426623541249",
-      "joinDate": "2026-09-24",
-      "verified": false,
-      "description": "",
-      "avatar": "/assets/members/𝐃𝐔𝐙𝐄𝐈.png",
-      "idCard": ""
-    },
-    {
       "ign": "𝐄𝐈𝐆𝐇𝐓 𝐗𝐈𝐕",
       "role": "Compe",
       "category": "XIV MEMBER",
@@ -935,6 +913,17 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐄𝐈𝐆𝐇𝐓.png",
+      "idCard": ""
+    },
+    {
+      "ign": "𝐃𝐔𝐙𝐄𝐈 𝐗𝐈𝐕",
+      "role": "Leaderboard",
+      "category": "XIV MEMBER",
+      "uid": "7018294426623541249",
+      "joinDate": "2026-09-24",
+      "verified": false,
+      "description": "",
+      "avatar": "/assets/members/𝐃𝐔𝐙𝐄𝐈.png",
       "idCard": ""
     },
     {
@@ -1782,6 +1771,17 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐘𝐀𝐒𝐇𝐀.png",
+      "idCard": ""
+    },
+    {
+      "ign": "𝐃𝐄𝐀 𝐗𝐈𝐕",
+      "role": "Casual",
+      "category": "XIV MEMBER",
+      "uid": "6832340516474978305",
+      "joinDate": "2026-10-29",
+      "verified": false,
+      "description": "",
+      "avatar": "/assets/members/𝐃𝐄𝐀.png",
       "idCard": ""
     },
     {
