@@ -144,12 +144,6 @@ collections:
               - label: "Features — heading"
                 name: featuresHeading
                 widget: string
-              - label: "Achievements — small label"
-                name: achievementsLabel
-                widget: string
-              - label: "Achievements — heading"
-                name: achievementsHeading
-                widget: string
               - label: "Partners — small label"
                 name: partnersLabel
                 widget: string
@@ -186,6 +180,28 @@ collections:
               - label: "Testimonials — heading"
                 name: testimonialsHeading
                 widget: string
+
+          - label: Birthday celebrants section
+            name: birthdays
+            widget: object
+            fields:
+              - label: "Small label (use {month} for the month name)"
+                name: label
+                widget: string
+                default: "Month of {month}"
+              - label: Heading
+                name: heading
+                widget: string
+                default: "XIV Birthday Celebrants"
+              - label: Description
+                name: sub
+                widget: text
+                default: "Celebrating our members as they mark another year of life and new memories."
+              - label: Badge text (leave empty to hide)
+                name: badge
+                widget: string
+                default: "Enjoy your day!"
+                required: false
 
           - label: Final call to action (bottom of the page)
             name: cta
@@ -484,28 +500,46 @@ collections:
                 options: [scrim, clan-war, casual, training]
                 default: casual
 
-  - name: achievements
-    label: Achievements
-    icon: emoji_events
+  - name: birthdays
+    label: Birthdays
+    icon: cake
     files:
-      - name: achievements
-        label: Achievement badges
-        file: data/achievements.json
+      - name: birthdays
+        label: Birthday celebrants
+        file: data/birthdays.json
         fields:
-          - label: Achievements
-            name: achievements
+          - label: Month to show
+            name: month
+            widget: select
+            options: [Auto, January, February, March, April, May, June, July, August, September, October, November, December]
+            default: Auto
+            hint: Auto shows this month, or the next month that has birthdays.
+          - label: Show birth year on cards
+            name: showBirthYear
+            widget: boolean
+            default: false
+            required: false
+          - label: Celebrants
+            name: celebrants
             widget: list
             fields:
-              - label: Big stat (e.g. "Top 50")
-                name: stat
+              - label: Name
+                name: name
                 widget: string
-              - label: Label (what the stat means)
-                name: label
-                widget: string
-              - label: Small detail line
-                name: detail
-                widget: string
+                hint: Use the exact in-game name.
+              - label: Birth date
+                name: birthday
+                widget: datetime
+                type: date
+                format: YYYY-MM-DD
+                hint: Only the month and day are shown unless you turn on the birth year above.
+              - label: Square birthday banner
+                name: banner
+                widget: image
                 required: false
+                media_folder: /assets/birthdays
+                public_folder: /assets/birthdays
+                hint: Square image, around 1080 x 1080. If empty, the member's initials are shown.
 
   - name: supporters
     label: Partners

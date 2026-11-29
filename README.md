@@ -57,6 +57,7 @@ xivcommunity-site/
 │
 ├── assets/
 │   ├── avatars/        Member avatar images (optional, .webp/.jpg)
+│   ├── birthdays/      Square birthday banners (uploaded in the editor)
 │   ├── brand/          og.jpg (1200×630), logo.png
 │   ├── fonts/          inter-latin-var.woff2
 │   └── screens/        shot-01.webp … shot-10.webp (gameplay screenshots)
@@ -71,11 +72,11 @@ xivcommunity-site/
 ├── data/               JSON content — the editor's single source of truth
 │   ├── config.json     Links (apply/discord/facebook/report/appeal/suggest) + email
 │   ├── pages.json      Members/Blog/Support page titles & sub-titles
-│   ├── content.json    Homepage: hero, blurbs, marquee, section labels, CTA, footer
+│   ├── content.json    Homepage: hero, blurbs, marquee, birthdays, labels, CTA, footer
 │   ├── members.json
 │   ├── posts.json      Blog posts (content is Markdown)
 │   ├── testimonials.json
-│   ├── achievements.json
+│   ├── birthdays.json
 │   ├── supporters.json
 │   ├── faq.json
 │   └── schedule.json

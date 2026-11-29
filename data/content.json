@@ -63,11 +63,15 @@
       "/assets/859007223_1361070102568835_1954044686395744162_n.png"
     ]
   },
+  "birthdays": {
+    "label": "Month of {month}",
+    "heading": "𝐗𝐈𝐕 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐄𝐋𝐄𝐁𝐑𝐀𝐍𝐓𝐒",
+    "sub": "Celebrating our members as they mark another year of life and new memories.",
+    "badge": "Enjoy your day!"
+  },
   "sections": {
     "featuresLabel": "𝗪𝗛𝗔𝗧 𝗪𝗘 𝗗𝗢",
     "featuresHeading": "𝐓𝐇𝐑𝐄𝐄 𝐓𝐇𝐈𝐍𝐆𝐒 𝐓𝐇𝐀𝐓 𝐃𝐄𝐅𝐈𝐍𝐄 𝐗𝐈𝐕",
-    "achievementsLabel": "replace to birthday celebrant",
-    "achievementsHeading": "𝐗𝐈𝐕 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐄𝐋𝐄𝐁𝐑𝐀𝐍𝐓𝐒",
     "partnersLabel": "𝐗𝐈𝐕 𝐌𝐀𝐉𝐎𝐑 𝐌𝐎𝐌𝐄𝐍𝐓𝐒 𝐋𝐈𝐍𝐊",
     "rosterLabel": "𝗧𝗛𝗘 𝗥𝗢𝗦𝗧𝗘𝗥",
     "rosterHeading": "𝐗𝐈𝐕 𝐀𝐃𝐌𝐈𝐍 𝐓𝐄𝐀𝐌",
@@ -75,9 +79,9 @@
     "postsLabel": "𝗡𝗘𝗪𝗦 𝗔𝗡𝗗 𝗨𝗣𝗗𝗔𝗧𝗘𝗦",
     "postsHeading": "𝐋𝐀𝐓𝐄𝐒𝐓 𝐅𝐑𝐎𝐌 𝐓𝐇𝐄 𝐁𝐋𝐎𝐆",
     "postsButtonLabel": "See All Blogs",
-    "scheduleLabel": "remove this schedule section",
-    "scheduleHeading": "𝐗𝐈𝐕 𝐁𝐈𝐑𝐓𝐇𝐃𝐀𝐘 𝐂𝐄𝐋𝐄𝐁𝐑𝐀𝐍𝐓𝐒",
-    "scheduleNote": "Celebrating our members as they mark another year of life and new memories.",
+    "scheduleLabel": "Weekly calendar",
+    "scheduleHeading": "When we play",
+    "scheduleNote": "All times in Philippine Standard Time (UTC+8). Check Discord for cancellations.",
     "testimonialsLabel": "𝗙𝗥𝗢𝗠 𝗧𝗛𝗘 𝗖𝗢𝗠𝗠𝗨𝗡𝗜𝗧𝗬",
     "testimonialsHeading": "𝐖𝐎𝐑𝐃𝐒 𝐅𝐑𝐎𝐌 𝐎𝐔𝐑 𝐌𝐄𝐌𝐁𝐄𝐑𝐒"
   },

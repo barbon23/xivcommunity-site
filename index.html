@@ -130,15 +130,51 @@
     </section>
 
     <!-- ═══════════════════════════════════════
-         ACHIEVEMENTS (black section)
+         BIRTHDAY CELEBRANTS (black section)
     ═══════════════════════════════════════ -->
-    <section class="section section--dark" aria-labelledby="achievements-heading">
+    <section class="section section--dark birthdays" id="birthdays" aria-labelledby="birthdays-heading" hidden>
       <div class="container">
-        <div class="section-header" data-text-slot="achievements">
-          <!-- Label + heading from content.json -->
+        <div class="birthdays__header">
+          <p class="section-label" id="birthdays-label"></p>
+          <h2 id="birthdays-heading"></h2>
+          <p class="birthdays__sub" id="birthdays-sub"></p>
+          <p class="birthdays__badge" id="birthdays-badge" hidden></p>
         </div>
-        <div class="badge-grid" id="achievements-grid" aria-live="polite">
-          <!-- Rendered by home.js -->
+
+        <div class="birthdays__viewport" id="birthdays-viewport" tabindex="0"
+             role="region" aria-roledescription="carousel"
+             aria-label="Birthday celebrants. Use the left and right arrow keys to browse.">
+          <div class="birthdays__track" id="birthdays-track"></div>
+        </div>
+
+        <div class="birthdays__controls" id="birthdays-controls" hidden>
+          <button class="birthdays__arrow" type="button" data-birthdays-prev
+                  aria-label="Previous birthday celebrants">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m15 18-6-6 6-6"></path>
+            </svg>
+          </button>
+          <p class="birthdays__counter" id="birthdays-counter" aria-hidden="true"></p>
+          <button class="birthdays__arrow" type="button" data-birthdays-next
+                  aria-label="Next birthday celebrants">
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor"
+                 stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="m9 18 6-6-6-6"></path>
+            </svg>
+          </button>
+          <button class="birthdays__pause" type="button" data-birthdays-pause
+                  aria-label="Pause birthday slideshow" data-paused="false" hidden>
+            <svg data-birthdays-icon="pause" viewBox="0 0 24 24" width="16" height="16"
+                 fill="currentColor" aria-hidden="true">
+              <rect x="6" y="5" width="4" height="14" rx="1"></rect>
+              <rect x="14" y="5" width="4" height="14" rx="1"></rect>
+            </svg>
+            <svg data-birthdays-icon="play" viewBox="0 0 24 24" width="16" height="16"
+                 fill="currentColor" aria-hidden="true">
+              <path d="m8 5 11 7-11 7V5Z"></path>
+            </svg>
+          </button>
         </div>
       </div>
     </section>

@@ -26,7 +26,7 @@ in strict black and white.
 - Hero: H1, short paragraph, primary buttons, social-proof avatar row, phone mockup.
 - Three feature blurbs: title + one sentence + screenshot. NOT icon cards.
 - Slow horizontal screenshot marquee, two rows.
-- Achievements section: laurel-style badges with real results.
+- Birthday celebrants section: a sliding spotlight of member birthdays.
 - "As featured in" row for partner clans / sponsors.
 - Wall of member quotes with name and source tag.
 - Final CTA with avatar row.
@@ -79,18 +79,19 @@ js/
 
 data/
   members.json, posts.json, supporters.json,
-  achievements.json, schedule.json, testimonials.json, faq.json
+  birthdays.json, schedule.json, testimonials.json, faq.json
 
 assets/
-  icons/, avatars/, screens/, brand/, fonts/
+  icons/, avatars/, birthdays/, screens/, brand/, fonts/
 ```
 
 ---
 
 ## Pages
 
-- **Home** — Hero, feature blurbs, marquee, achievements (black section),
-  partners, members preview, latest posts, schedule, testimonials, CTA.
+- **Home** - Hero, feature blurbs, marquee, birthday celebrants (black
+  section), partners, members preview, latest posts, schedule, testimonials,
+  CTA.
 - **Members** — Roster grid/table, search, filter by role, sort, copy IGN.
 - **Blog** — Card grid, search, category filter.
 - **Post** — Single post from `?slug=`, dynamic `<title>`, prev/next nav.

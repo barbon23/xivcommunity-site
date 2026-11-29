@@ -10,7 +10,7 @@
 2. Click **Log in with GitHub**.
 3. Sign in with the shared editor account (the one saved on your device).
 4. You will see a list of sections on the left:
-   **Homepage · Page headings · Important links · Members · Blog Posts · Testimonials · FAQ · Weekly Schedule · Achievements · Partners**
+   **Homepage · Page headings · Important links · Members · Birthdays · Blog Posts · Testimonials · FAQ · Weekly Schedule · Partners**
 
 > Didn't save it? Bookmark this page. You only need the website address and the
 > editor account — nothing else.
@@ -26,8 +26,10 @@
      buttons, phone screenshot).
    - **Feature blurbs** — the three numbered "why join" blocks.
    - **Moving pictures** — the two scrolling rows of gameplay screenshots.
+   - **Birthday celebrants section** — the month label, heading, description
+     and "Enjoy your day!" badge above the sliding birthday cards.
    - **Section labels & headings** — the small labels and big headings above
-     every section (achievements, roster, blog preview, schedule…).
+     every section (roster, blog preview, schedule…).
    - **Final call to action** — the black box near the bottom.
    - **Footer** — the little blurb at the very bottom of every page.
 3. Type your changes, then click **Save** (top right).
@@ -129,6 +131,24 @@ Search never hides or reorders rows, so drag and drop keeps working normally.
 Search uses the saved roster. If you add, remove, or reorder members, click
 **Save** to refresh the search list.
 
+### Adding a birthday celebrant
+
+1. Click **Birthdays** → **Birthday celebrants**.
+2. Leave **Month to show** on **Auto** for the current month, or pick a month
+   to feature it now. **Auto** uses this month when it has birthdays,
+   otherwise the next month that has one.
+3. Click **Add celebrants** and fill in:
+   - **Name** — the exact in-game name.
+   - **Birth date** — the birthday. Only the month and day are shown unless
+     **Show birth year on cards** is turned on.
+   - **Square birthday banner** — optional. Use a square image around
+     1080 x 1080, compressed to under ~500 KB. If it is empty, the member's
+     initials are shown instead.
+4. Click **Save**. The black birthday section appears when the chosen month
+   has at least one celebrant.
+
+To show December now, set **Month to show** to **December**.
+
 ---
 
 ## 4. Writing a blog post
@@ -178,7 +198,7 @@ button, the footer, the support page, etc.
 | **Testimonials** | The "what our members say" quotes on the homepage |
 | **FAQ** | Questions and answers on the Support page |
 | **Weekly Schedule** | The schedule table on the homepage (days, times, event names) |
-| **Achievements** | The four stat badges in the black "Our record" band |
+| **Birthdays** | The month label, sliding birthday cards, names, dates and banner pictures |
 | **Partners** | The small partner-clan pills on the homepage |
 | **Homepage → Section labels & headings** | Also the schedule note under "When we play" |
 
