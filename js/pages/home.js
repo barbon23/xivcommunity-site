@@ -61,13 +61,17 @@ function manilaMonthIndex() {
 }
 
 /**
- * Pick the month to display. A named month wins; Auto shows this month when it
- * has birthdays, otherwise the next month that has one.
+ * Pick the month to display. A named month wins when it has birthdays;
+ * otherwise Auto shows this month when it has birthdays, or the next month
+ * that has one. This avoids hiding the section when the selected month and
+ * the saved birth dates do not match.
  */
 function chooseBirthdayMonth(celebrants, requestedMonth) {
   const requested = String(requestedMonth || 'Auto').trim().toLowerCase();
   const explicit = MONTH_NAMES.findIndex((month) => month.toLowerCase() === requested);
-  if (explicit >= 0) return explicit;
+  if (explicit >= 0 && celebrants.some((entry) => entry.birthday.month === explicit + 1)) {
+    return explicit;
+  }
 
   const current = manilaMonthIndex();
   for (let offset = 0; offset < 12; offset += 1) {

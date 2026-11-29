@@ -513,7 +513,7 @@ collections:
             widget: select
             options: [Auto, January, February, March, April, May, June, July, August, September, October, November, December]
             default: Auto
-            hint: Auto shows this month, or the next month that has birthdays.
+            hint: Auto shows this month, or the next month that has birthdays. A named month is used when it has birthdays; otherwise the next month with birthdays is shown.
           - label: Show birth year on cards
             name: showBirthYear
             widget: boolean
@@ -532,7 +532,7 @@ collections:
                 widget: datetime
                 type: date
                 format: YYYY-MM-DD
-                hint: Only the month and day are shown unless you turn on the birth year above.
+                hint: Use the real birthday. If you picked a specific month above, make sure this date is in that month. Only the month and day are shown unless you turn on the birth year above.
               - label: Square birthday banner
                 name: banner
                 widget: image

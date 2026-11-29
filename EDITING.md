@@ -136,18 +136,26 @@ Search uses the saved roster. If you add, remove, or reorder members, click
 1. Click **Birthdays** → **Birthday celebrants**.
 2. Leave **Month to show** on **Auto** for the current month, or pick a month
    to feature it now. **Auto** uses this month when it has birthdays,
-   otherwise the next month that has one.
+   otherwise the next month that has one. If you pick a month that has no
+   birthdays, the site shows the next month that does.
 3. Click **Add celebrants** and fill in:
    - **Name** — the exact in-game name.
-   - **Birth date** — the birthday. Only the month and day are shown unless
+   - **Birth date** — the real birthday. The month of this date should match
+     the month you picked above. Only the month and day are shown unless
      **Show birth year on cards** is turned on.
    - **Square birthday banner** — optional. Use a square image around
      1080 x 1080, compressed to under ~500 KB. If it is empty, the member's
      initials are shown instead.
-4. Click **Save**. The black birthday section appears when the chosen month
-   has at least one celebrant.
+4. Click **Save**. The black birthday section appears when there is at least
+   one celebrant.
 
-To show December now, set **Month to show** to **December**.
+To show December now, set **Month to show** to **December** and make sure
+each celebrant's birth date is in December.
+
+If a celebrant is missing, check the birth date first. A November birthday
+will not appear under a December section. Set **Month to show** to **Auto**
+if you are not sure. The section only hides when there are no celebrants at
+all.
 
 ---
 
