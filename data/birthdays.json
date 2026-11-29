@@ -1,6 +1,6 @@
 {
   "month": "December",
-  "showBirthYear": false,
+  "showBirthYear": true,
   "celebrants": [
     {
       "name": "Zhariah",
