@@ -3,9 +3,19 @@
   "showBirthYear": true,
   "celebrants": [
     {
+      "name": "𝐑𝐄𝐕𝐎 𝐗𝐈𝐕",
+      "birthday": "2006-11-17",
+      "banner": "/assets/birthdays/REVO.png"
+    },
+    {
       "name": "𝐉𝐈𝐑𝐎 𝐗𝐈𝐕",
       "birthday": "2005-11-30",
       "banner": "/assets/birthdays/X1V MEMBERS.png"
+    },
+    {
+      "name": "𝐂𝐀𝐙𝐈 𝐗𝐈𝐕",
+      "birthday": "2005-11-28",
+      "banner": "/assets/birthdays/XIV MEMBERS.png"
     }
   ]
 }
