@@ -1,5 +1,11 @@
 {
-  "month": "Auto",
+  "month": "December",
   "showBirthYear": false,
-  "celebrants": []
+  "celebrants": [
+    {
+      "name": "Zhariah",
+      "birthday": "2026-11-29",
+      "banner": "/assets/birthdays/X1V-ID--.png"
+    }
+  ]
 }
