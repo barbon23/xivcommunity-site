@@ -378,7 +378,9 @@ function initBirthdayCarousel(section) {
     perView = Math.max(1, Math.round((viewport.clientWidth + gapValue) / (cardWidth + gapValue)));
     maxIndex = Math.max(0, cards.length - perView);
     activeIndex = Math.min(activeIndex, maxIndex);
-    track.classList.toggle('birthdays__track--center', cards.length < perView);
+    // Center the row whenever the cards fit inside the viewport, so a single
+    // card never sits off to one side with dead space beside it.
+    track.classList.toggle('birthdays__track--center', cards.length <= perView);
     updateCounter();
     syncControls();
     scrollToIndex(activeIndex, 'auto');

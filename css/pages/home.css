@@ -497,15 +497,24 @@
   .birthday-card {
     flex-basis: calc((100% - var(--space-3)) / 2);
   }
+
+  /* Portrait tablets: keep the black block from running a full screen tall. */
+  .birthdays {
+    padding-block: clamp(56px, 7vw, 80px);
+  }
 }
 
 @media (max-width: 639px) {
   .birthday-card {
-    flex-basis: 84%;
+    flex-basis: 90%;
+  }
+
+  .birthdays {
+    padding-block: 48px;
   }
 
   .birthdays__header {
-    margin-bottom: var(--space-5);
+    margin-bottom: var(--space-4);
   }
 }
 
