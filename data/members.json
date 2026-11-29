@@ -946,7 +946,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐄𝐒.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐄𝐒.png"
     },
     {
       "ign": "𝐅𝐋𝐀𝐕𝐎 𝐗𝐈𝐕",
@@ -957,7 +957,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐅𝐋𝐀𝐕𝐎.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐅𝐋𝐀𝐕𝐎.png"
     },
     {
       "ign": "𝐅𝐑È𝐃 𝐗𝐈𝐕",
@@ -968,7 +968,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐅𝐑È𝐃.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐅𝐑È𝐃.png"
     },
     {
       "ign": "𝐅𝐔𝐙𝐙 𝐗𝐈𝐕",
@@ -979,7 +979,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐅𝐔𝐙𝐙.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐅𝐔𝐙𝐙.png"
     },
     {
       "ign": "𝐆𝐀𝐁𝐎 𝐗𝐈𝐕",
@@ -990,7 +990,7 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐆𝐀𝐁𝐎.png",
-      "idCard": ""
+      "idCard": "/assets/idcards/𝐆𝐀𝐁𝐎.png"
     },
     {
       "ign": "𝐆𝐈𝐀𝐍 𝐗𝐈𝐕",
@@ -1001,6 +1001,17 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐆𝐈𝐀𝐍.png",
+      "idCard": "/assets/idcards/𝐆𝐈𝐀𝐍.png"
+    },
+    {
+      "ign": "𝐋𝐎𝐕𝐄 𝐗𝐈𝐕",
+      "role": "Leaderboard",
+      "category": "XIV MEMBER",
+      "uid": "6885431373033635841",
+      "joinDate": "2026-08-20",
+      "verified": false,
+      "description": "",
+      "avatar": "/assets/members/𝐋𝐎𝐕𝐄.png",
       "idCard": ""
     },
     {
@@ -1298,17 +1309,6 @@
       "verified": false,
       "description": "",
       "avatar": "/assets/members/𝐋𝐈𝐂𝐇𝐓.png",
-      "idCard": ""
-    },
-    {
-      "ign": "𝐋𝐎𝐕𝐄 𝐗𝐈𝐕",
-      "role": "Leaderboard",
-      "category": "XIV MEMBER",
-      "uid": "6885431373033635841",
-      "joinDate": "2026-08-20",
-      "verified": false,
-      "description": "",
-      "avatar": "/assets/members/𝐋𝐎𝐕𝐄.png",
       "idCard": ""
     },
     {
