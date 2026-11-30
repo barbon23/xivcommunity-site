@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruitment — XIVCOMMUNITY</title>
+  <meta name="description" content="Apply to join XIVCOMMUNITY. Send your application and chat with our officers directly from this page.">
+  <meta name="theme-color" content="#000000">
+
+  <meta property="og:title"       content="Recruitment — XIVCOMMUNITY">
+  <meta property="og:description" content="Apply to join XIVCOMMUNITY and chat with our officers.">
+  <meta property="og:url"         content="https://xivcommunity.gg/recruit.html">
+  <meta property="og:image"       content="/assets/brand/og.jpg">
+  <meta name="twitter:card"       content="summary_large_image">
+
+  <link rel="icon" type="image/png" href="/assets/brand/logo.png">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components/button.css">
+  <link rel="stylesheet" href="/css/components/navbar.css">
+  <link rel="stylesheet" href="/css/components/bottom-nav.css">
+  <link rel="stylesheet" href="/css/components/footer.css">
+  <link rel="stylesheet" href="/css/components/form-controls.css">
+  <link rel="stylesheet" href="/css/components/card.css">
+  <link rel="stylesheet" href="/css/pages/recruit.css">
+
+  <link rel="canonical" href="https://xivcommunity.gg/recruit.html">
+  <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body>
+
+  <header id="site-header">
+    <noscript>
+      <nav style="padding:16px 24px;border-bottom:1px solid #e5e5e5;display:flex;gap:24px;font-family:sans-serif;font-size:14px">
+        <a href="/index.html">Home</a>
+        <a href="/members.html">Members</a>
+        <a href="/blog.html">Blog</a>
+        <a href="/recruit.html">Recruit</a>
+        <a href="/support.html">Support</a>
+        <a href="/rules.html">Rules</a>
+      </nav>
+    </noscript>
+  </header>
+
+  <main>
+    <div class="container">
+
+      <div class="recruit-header">
+        <p class="section-label" id="recruit-label">Recruitment</p>
+        <h1 class="recruit-header__title" id="recruit-title">Join XIVCOMMUNITY</h1>
+        <p class="recruit-header__sub" id="recruit-sub">
+          Send your application below and our officers will reply right here on this page.
+          Save the reference code you get after applying — it is how you open the chat again.
+        </p>
+      </div>
+
+      <!-- ── Application form ─────────────────────────────── -->
+      <section id="view-form" class="recruit-panel" aria-labelledby="form-heading">
+        <div class="recruit-layout">
+
+          <div class="recruit-form-card">
+            <h2 class="recruit-card__heading" id="form-heading">Application form</h2>
+
+            <form id="recruit-form" novalidate>
+              <div class="recruit-fields">
+
+                <div class="form-field">
+                  <label class="form-label" for="field-name">Your name</label>
+                  <input class="form-input" id="field-name" name="name" type="text"
+                         autocomplete="name" maxlength="40" required
+                         aria-describedby="err-name">
+                  <p class="field-error" id="err-name" hidden></p>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="field-ign">In-game name</label>
+                  <input class="form-input" id="field-ign" name="ign" type="text"
+                         maxlength="40" required placeholder="Your CODM name"
+                         aria-describedby="err-ign">
+                  <p class="field-error" id="err-ign" hidden></p>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="field-discord">Discord tag</label>
+                  <input class="form-input" id="field-discord" name="discord" type="text"
+                         maxlength="40" required placeholder="username or username#0000"
+                         aria-describedby="err-discord">
+                  <p class="field-error" id="err-discord" hidden></p>
+                </div>
+
+                <div class="form-field">
+                  <label class="form-label" for="field-message">Why should we take you?</label>
+                  <textarea class="form-textarea" id="field-message" name="message"
+                            rows="6" maxlength="2000" required
+                            placeholder="Tell us about your rank, availability and what you are looking for in a clan."
+                            aria-describedby="err-message message-count"></textarea>
+                  <p class="field-count" id="message-count" aria-live="polite">0 / 2000</p>
+                  <p class="field-error" id="err-message" hidden></p>
+                </div>
+
+                <!-- Honeypot: hidden from real users, bots tend to fill it. -->
+                <div class="recruit-honeypot" aria-hidden="true">
+                  <label for="field-website">Website</label>
+                  <input id="field-website" name="website" type="text"
+                         tabindex="-1" autocomplete="off">
+                </div>
+
+                <div id="turnstile" class="recruit-turnstile" hidden></div>
+
+                <p class="form-error" id="form-error" role="alert" hidden></p>
+
+                <button class="btn btn--dark recruit-submit" id="recruit-submit" type="submit">
+                  Send application
+                </button>
+              </div>
+            </form>
+          </div>
+
+          <aside class="recruit-side" aria-label="What happens next">
+            <div class="recruit-steps">
+              <h2 class="recruit-card__heading">What happens next</h2>
+              <ol class="recruit-steps__list">
+                <li><strong>You apply.</strong> Fill the form and you get a reference code.</li>
+                <li><strong>We reply here.</strong> An officer answers in this thread, usually within 24 hours.</li>
+                <li><strong>You come back.</strong> Open <span class="recruit-mono">recruit.html?ref=YOUR-CODE</span> to read and continue the chat.</li>
+              </ol>
+            </div>
+
+            <div class="recruit-discord">
+              <h2 class="recruit-card__heading">Prefer Discord?</h2>
+              <p class="recruit-discord__text">
+                You can also apply in our Discord server. Same process, same officers.
+              </p>
+              <a href="https://discord.gg/xivcommunity" class="btn btn--ghost btn--sm"
+                 data-href="apply" target="_blank" rel="noopener noreferrer">
+                Open Discord
+              </a>
+            </div>
+          </aside>
+
+        </div>
+      </section>
+
+      <!-- ── Success: your reference code ─────────────────── -->
+      <section id="view-success" class="recruit-panel" hidden aria-labelledby="success-heading">
+        <div class="recruit-success">
+          <h2 class="recruit-card__heading" id="success-heading">Application sent</h2>
+          <p class="recruit-success__text">
+            Your application is in. An officer will reply in your thread — keep this code:
+          </p>
+
+          <p class="recruit-reference" id="success-reference">————-————</p>
+
+          <div class="recruit-success__actions">
+            <button class="btn btn--dark btn--sm" id="copy-reference" type="button">
+              Copy code
+            </button>
+            <button class="btn btn--ghost btn--sm" id="open-thread" type="button">
+              Open my thread
+            </button>
+          </div>
+
+          <p class="recruit-success__note">
+            Add this page to your bookmarks: <span class="recruit-mono">recruit.html?ref=YOUR-CODE</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- ── Two-way thread ───────────────────────────────── -->
+      <section id="view-thread" class="recruit-panel" hidden aria-labelledby="thread-heading">
+        <div class="recruit-thread-card">
+          <div class="recruit-thread__head">
+            <div>
+              <h2 class="recruit-card__heading" id="thread-heading">Your application thread</h2>
+              <p class="recruit-thread__meta">
+                Reference <span class="recruit-mono" id="thread-reference"></span>
+              </p>
+            </div>
+            <span class="status-pill" id="thread-status">Waiting for a reply</span>
+          </div>
+
+          <div class="recruit-thread__messages" id="thread-messages" aria-live="polite"></div>
+
+          <form id="thread-reply-form" class="recruit-thread__composer" hidden>
+            <div class="form-field">
+              <label class="form-label" for="thread-reply">Reply to the officers</label>
+              <textarea class="form-textarea" id="thread-reply" maxlength="2000" rows="3"
+                        placeholder="Add a follow-up message…"
+                        aria-describedby="thread-reply-count thread-reply-error"></textarea>
+              <p class="field-count" id="thread-reply-count" aria-live="polite">0 / 2000</p>
+            </div>
+
+            <p class="form-error" id="thread-reply-error" role="alert" hidden></p>
+
+            <div class="recruit-thread__composer-actions">
+              <button class="btn btn--dark btn--sm" id="thread-reply-send" type="submit">
+                Send message
+              </button>
+            </div>
+          </form>
+
+          <p class="recruit-thread__poll" id="thread-poll">Checking for replies…</p>
+
+          <p class="form-error" id="thread-error" role="alert" hidden></p>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script type="module" src="/js/main.js"></script>
+  <script type="module" src="/js/pages/recruit.js"></script>
+  <script defer src="/_vercel/insights/script.js"></script>
+</body>
+</html>

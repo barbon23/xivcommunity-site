@@ -1,0 +1,348 @@
+/* ============================================================
+   recruit.css — Recruitment page (application form + two-way
+   thread between the applicant and the officers).
+   ============================================================ */
+
+:root {
+  --recruit-danger: #b42318;
+  --recruit-success: #067647;
+  --recruit-warning: #b54708;
+}
+
+/* ── Header ──────────────────────────────────────────────── */
+
+.recruit-header {
+  padding-block: var(--space-8);
+  border-bottom: var(--border);
+  max-width: 640px;
+}
+
+.recruit-header__title {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-semi);
+  line-height: var(--line-height-tight);
+  margin-bottom: var(--space-2);
+}
+
+.recruit-header__sub {
+  font-size: var(--font-size-md);
+  color: var(--color-muted);
+}
+
+/* ── Layout ──────────────────────────────────────────────── */
+
+.recruit-panel {
+  padding-block: var(--space-8);
+}
+
+.recruit-layout {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--space-6);
+}
+
+@media (min-width: 900px) {
+  .recruit-layout {
+    grid-template-columns: 2fr 1fr;
+    gap: var(--space-10);
+    align-items: start;
+  }
+}
+
+.recruit-card__heading {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semi);
+  margin-bottom: var(--space-4);
+}
+
+.recruit-mono {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.95em;
+  word-break: break-all;
+}
+
+/* ── Form card ───────────────────────────────────────────── */
+
+.recruit-form-card {
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+}
+
+.recruit-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.field-error {
+  font-size: var(--font-size-sm);
+  color: var(--recruit-danger);
+}
+
+.field-count {
+  font-size: var(--font-size-xs);
+  color: var(--color-subtle);
+  text-align: right;
+}
+
+.form-error {
+  font-size: var(--font-size-sm);
+  color: var(--recruit-danger);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--recruit-danger);
+  border-radius: var(--radius-sm);
+  background-color: #fef3f2;
+}
+
+.recruit-submit {
+  align-self: flex-start;
+  min-height: 44px;
+}
+
+.recruit-submit:disabled {
+  opacity: 0.6;
+  cursor: progress;
+}
+
+/* Honeypot — off-screen, not display:none (some bots skip hidden fields). */
+.recruit-honeypot {
+  position: absolute;
+  left: -9999px;
+  top: auto;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+}
+
+.recruit-turnstile {
+  display: flex;
+  justify-content: center;
+}
+
+.recruit-turnstile[hidden] {
+  display: none;
+}
+
+/* ── Sidebar ─────────────────────────────────────────────── */
+
+.recruit-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.recruit-steps,
+.recruit-discord {
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-card);
+}
+
+.recruit-steps {
+  background-color: var(--color-surface);
+}
+
+.recruit-steps__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-left: 1.1em;
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  line-height: var(--line-height-base);
+}
+
+.recruit-steps__list strong {
+  color: var(--color-ink);
+}
+
+.recruit-discord__text {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  line-height: var(--line-height-base);
+  margin-bottom: var(--space-3);
+}
+
+/* ── Success view ────────────────────────────────────────── */
+
+.recruit-success {
+  max-width: 560px;
+  padding: var(--space-6);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  text-align: center;
+}
+
+.recruit-success__text {
+  font-size: var(--font-size-base);
+  color: var(--color-muted);
+  margin-bottom: var(--space-4);
+}
+
+.recruit-reference {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(1.75rem, 6vw, 2.5rem);
+  font-weight: var(--font-weight-semi);
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  padding: var(--space-3);
+  border: 1px dashed var(--color-subtle);
+  border-radius: var(--radius-sm);
+  background-color: var(--color-surface);
+  margin-bottom: var(--space-4);
+}
+
+.recruit-success__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  justify-content: center;
+  margin-bottom: var(--space-3);
+}
+
+.recruit-success__note {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+/* ── Thread view ─────────────────────────────────────────── */
+
+.recruit-thread-card {
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+  max-width: 760px;
+}
+
+.recruit-thread__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border);
+  margin-bottom: var(--space-4);
+}
+
+.recruit-thread__head .recruit-card__heading {
+  margin-bottom: var(--space-1);
+}
+
+.recruit-thread__meta {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+.status-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semi);
+  background-color: var(--color-surface);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.status-pill[data-status='new'] {
+  background-color: #fef6e7;
+  color: var(--recruit-warning);
+}
+
+.status-pill[data-status='replied'] {
+  background-color: #ecfdf3;
+  color: var(--recruit-success);
+}
+
+.recruit-thread__messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.msg {
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+  max-width: 85%;
+}
+
+.msg--applicant {
+  align-self: flex-end;
+  background-color: var(--color-surface);
+}
+
+.msg--staff {
+  align-self: flex-start;
+  border-color: var(--color-ink);
+}
+
+.msg__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semi);
+  color: var(--color-ink);
+  margin-bottom: 4px;
+}
+
+.msg__time {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-subtle);
+}
+
+.msg__body {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.recruit-thread__composer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-4);
+  margin-top: var(--space-4);
+  border-top: var(--border);
+}
+
+.recruit-thread__composer[hidden] {
+  display: none;
+}
+
+.recruit-thread__composer-actions {
+  display: flex;
+}
+
+.recruit-thread__poll {
+  margin-top: var(--space-4);
+  font-size: var(--font-size-xs);
+  color: var(--color-subtle);
+}
+
+/* ── Small screens ───────────────────────────────────────── */
+
+@media (max-width: 639px) {
+  .recruit-form-card,
+  .recruit-thread-card,
+  .recruit-success {
+    padding: var(--space-4);
+  }
+
+  .msg {
+    max-width: 92%;
+  }
+
+  .recruit-thread__head {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}

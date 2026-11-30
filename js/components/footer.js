@@ -54,6 +54,7 @@ function buildFooterHTML(content) {
         { label: 'Members', href: '/members.html' },
         { label: 'Blog',    href: '/blog.html' },
         { label: 'Rules',   href: '/rules.html' },
+        { label: 'Recruit', href: '/recruit.html' },
         { label: 'Apply',   href: links.applyUrl, external: true },
       ],
     },

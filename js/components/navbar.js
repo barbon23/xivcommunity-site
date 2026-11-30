@@ -1,6 +1,6 @@
 /**
  * navbar.js — Renders the site navbar (desktop top bar) and the
- * app-style mobile bottom toolbar (four tabs + dark center Join pill).
+ * app-style mobile bottom toolbar (five tabs + dark center Join pill).
  * Injects into <header id="site-header">. Marks the active link based
  * on the current pathname. Join URL comes from data/config.json.
  */
@@ -13,6 +13,7 @@ const NAV_LINKS = [
   { href: '/members.html', label: 'Members', match: ['/members.html'] },
   { href: '/blog.html',    label: 'Blog',    match: ['/blog.html', '/post.html'] },
   { href: '/support.html', label: 'Support', match: ['/support.html'] },
+  { href: '/recruit.html', label: 'Recruit', match: ['/recruit.html'] },
   { href: '/rules.html',   label: 'Rules',   match: ['/rules.html'] },
 ];
 
@@ -35,6 +36,11 @@ const TAB_ICONS = {
       <rect x="3.5" y="13" width="4" height="5.5" rx="1.5"/>
       <rect x="16.5" y="13" width="4" height="5.5" rx="1.5"/>
       <path d="M19 18.5c0 1.5-1.6 2.5-4 2.5"/></svg>`,
+  '/recruit.html': `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+       stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <circle cx="10" cy="8.5" r="3.5"/>
+      <path d="M3.5 20c0-3.4 2.8-5.5 6.5-5.5 1.4 0 2.7.3 3.8.9"/>
+      <path d="M18 14.5v6M15 17.5h6"/></svg>`,
 };
 
 /**
@@ -92,11 +98,11 @@ function buildBottomTab({ href, label, match }) {
 function buildNavHTML() {
   const { applyUrl } = getConfig();
 
-  // Bottom bar: Home · Members on the left, Join pill center,
-  // Blog · Support right (Rules stays on desktop nav + footers).
+  // Bottom bar: Home · Members · Blog left, Join pill center,
+  // Support · Recruit right (Rules stays on desktop nav + footers).
   const bottomTabs = NAV_LINKS.filter(l => l.href !== '/rules.html');
-  const bottomLeft = bottomTabs.slice(0, 2).map(buildBottomTab).join('');
-  const bottomRight = bottomTabs.slice(2).map(buildBottomTab).join('');
+  const bottomLeft = bottomTabs.slice(0, 3).map(buildBottomTab).join('');
+  const bottomRight = bottomTabs.slice(3).map(buildBottomTab).join('');
 
   return `
     <nav class="navbar" role="navigation" aria-label="Main navigation">

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Recruitment inbox — XIVCOMMUNITY</title>
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#000000">
+
+  <link rel="icon" type="image/png" href="/assets/brand/logo.png">
+
+  <link rel="stylesheet" href="/css/tokens.css">
+  <link rel="stylesheet" href="/css/base.css">
+  <link rel="stylesheet" href="/css/layout.css">
+  <link rel="stylesheet" href="/css/components/button.css">
+  <link rel="stylesheet" href="/css/components/form-controls.css">
+  <link rel="stylesheet" href="/css/pages/inbox.css">
+
+  <link rel="preload" href="/assets/fonts/inter-latin-var.woff2" as="font" type="font/woff2" crossorigin>
+</head>
+<body class="inbox-body">
+
+  <main class="inbox-shell">
+
+    <header class="inbox-topbar">
+      <p class="inbox-brand">XIVCOMMUNITY <span>Recruitment inbox</span></p>
+      <div class="inbox-topbar__actions">
+        <p class="inbox-user" id="inbox-user"></p>
+        <button class="btn btn--ghost btn--sm" id="logout" type="button" hidden>Sign out</button>
+      </div>
+    </header>
+
+    <p class="form-error" id="global-error" role="alert" hidden></p>
+
+    <!-- ── Login ─────────────────────────────────────────── -->
+    <section id="view-login" class="inbox-card inbox-login" hidden>
+      <h1 class="inbox-heading">Sign in</h1>
+      <p class="inbox-muted">Officer access only. Use the admin account created in Supabase.</p>
+
+      <form id="login-form" novalidate>
+        <div class="inbox-fields">
+          <div class="form-field">
+            <label class="form-label" for="login-email">Email</label>
+            <input class="form-input" id="login-email" name="email" type="email"
+                   autocomplete="username" required>
+          </div>
+
+          <div class="form-field">
+            <label class="form-label" for="login-password">Password</label>
+            <input class="form-input" id="login-password" name="password" type="password"
+                   autocomplete="current-password" required>
+          </div>
+
+          <p class="form-error" id="login-error" role="alert" hidden></p>
+
+          <button class="btn btn--dark" id="login-submit" type="submit">Sign in</button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ── Inbox list ────────────────────────────────────── -->
+    <section id="view-inbox" hidden>
+      <div class="inbox-toolbar">
+        <div class="filter-row" id="inbox-filters" role="group" aria-label="Filter by status">
+          <button class="filter-chip filter-chip--active" data-status="" type="button">All</button>
+          <button class="filter-chip" data-status="new" type="button">New</button>
+          <button class="filter-chip" data-status="replied" type="button">Replied</button>
+          <button class="filter-chip" data-status="closed" type="button">Closed</button>
+        </div>
+        <button class="btn btn--ghost btn--sm" id="refresh-list" type="button">Refresh</button>
+      </div>
+
+      <div class="inbox-list" id="inbox-list" aria-live="polite"></div>
+      <p class="inbox-muted" id="inbox-empty" hidden>No applications yet.</p>
+    </section>
+
+    <!-- ── Thread ────────────────────────────────────────── -->
+    <section id="view-thread" hidden>
+      <button class="btn btn--ghost btn--sm inbox-back" id="back-to-list" type="button">
+        ← Back to inbox
+      </button>
+
+      <div class="inbox-card">
+        <div class="inbox-thread-head">
+          <div>
+            <h1 class="inbox-heading" id="thread-name">Applicant</h1>
+            <p class="inbox-muted" id="thread-meta"></p>
+          </div>
+          <span class="status-pill" id="thread-status">—</span>
+        </div>
+
+        <dl class="inbox-details" id="thread-details"></dl>
+
+        <div class="inbox-messages" id="thread-messages" aria-live="polite"></div>
+
+        <form id="reply-form" class="inbox-reply">
+          <div class="form-field">
+            <label class="form-label" for="reply-body">Reply</label>
+            <textarea class="form-textarea" id="reply-body" maxlength="2000" rows="4"
+                      placeholder="Write your reply…"></textarea>
+            <p class="field-count" id="reply-count">0 / 2000</p>
+          </div>
+
+          <p class="form-error" id="reply-error" role="alert" hidden></p>
+
+          <div class="inbox-reply__actions">
+            <button class="btn btn--dark btn--sm" id="send-reply" type="submit">Send reply</button>
+            <button class="btn btn--ghost btn--sm" id="close-thread" type="button">Mark closed</button>
+            <button class="btn btn--ghost btn--sm" id="reopen-thread" type="button" hidden>Reopen</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+  </main>
+
+  <script type="module" src="/js/pages/inbox.js"></script>
+</body>
+</html>

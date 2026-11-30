@@ -3,6 +3,7 @@ Allow: /
 
 Disallow: /data/
 Disallow: /admin
+Disallow: /inbox
 Disallow: /api/
 
 Sitemap: https://xivcommunity.gg/sitemap.xml

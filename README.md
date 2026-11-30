@@ -211,6 +211,21 @@ Screenshots and avatars are uploaded through the CMS and stored under
 
 ---
 
+## Recruitment chat
+
+`/recruit.html` is the public application form. After applying, the applicant
+gets a reference code and can read officer replies and send follow-ups in the
+same thread (`/recruit.html?ref=K7Q2-9XFD`). `/inbox.html` is the officer inbox:
+sign in with the Supabase admin account, filter applications, reply, and close
+threads.
+
+Both pages talk only to `/api/recruit*`; the Supabase keys stay in Vercel
+environment variables and never reach the browser. Setup steps (Supabase
+project, SQL schema, accounts, env vars, optional Turnstile) are in
+[`supabase/README.md`](./supabase/README.md).
+
+---
+
 ## Deploy
 
 The repo is already connected to Vercel — every push to `main` redeploys

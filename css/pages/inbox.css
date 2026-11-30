@@ -1,0 +1,319 @@
+/* ============================================================
+   inbox.css — Officer inbox for recruitment applications.
+   Standalone admin page: no site navbar, no footer.
+   ============================================================ */
+
+/* Author display rules would otherwise beat the UA [hidden] style. */
+[hidden] {
+  display: none !important;
+}
+
+:root {
+  --recruit-danger: #b42318;
+  --recruit-success: #067647;
+  --recruit-warning: #b54708;
+}
+
+.inbox-body {
+  background-color: var(--color-surface);
+  min-height: 100vh;
+  padding: var(--space-5) var(--space-4) var(--space-8);
+}
+
+.inbox-shell {
+  width: 100%;
+  max-width: 960px;
+  margin-inline: auto;
+}
+
+/* ── Top bar ─────────────────────────────────────────────── */
+
+.inbox-topbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-4);
+  margin-bottom: var(--space-5);
+  border-bottom: var(--border);
+}
+
+.inbox-brand {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semi);
+  letter-spacing: 0.08em;
+}
+
+.inbox-brand span {
+  margin-left: var(--space-2);
+  font-weight: var(--font-weight-normal);
+  letter-spacing: 0;
+  color: var(--color-muted);
+}
+
+.inbox-topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.inbox-user {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+}
+
+/* ── Cards & typography ──────────────────────────────────── */
+
+.inbox-card {
+  padding: var(--space-5);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+}
+
+.inbox-login {
+  max-width: 420px;
+  margin-inline: auto;
+}
+
+.inbox-heading {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semi);
+  line-height: var(--line-height-snug);
+  margin-bottom: var(--space-1);
+}
+
+.inbox-muted {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  line-height: var(--line-height-base);
+}
+
+.inbox-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+
+/* ── Toolbar & list ──────────────────────────────────────── */
+
+.inbox-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.inbox-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.inbox-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  width: 100%;
+  padding: var(--space-3) var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--transition-fast);
+}
+
+.inbox-row:hover {
+  border-color: var(--color-ink);
+}
+
+.inbox-row:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 2px;
+}
+
+.inbox-row__main {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.inbox-row__name {
+  font-size: var(--font-size-base);
+  font-weight: var(--font-weight-semi);
+  color: var(--color-ink);
+}
+
+.inbox-row__ign {
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+}
+
+.inbox-row__meta {
+  font-size: var(--font-size-xs);
+  color: var(--color-subtle);
+  overflow-wrap: anywhere;
+}
+
+/* ── Status pill ─────────────────────────────────────────── */
+
+.status-pill {
+  padding: 6px 14px;
+  border-radius: var(--radius-pill);
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semi);
+  background-color: var(--color-surface);
+  color: var(--color-muted);
+  white-space: nowrap;
+}
+
+.status-pill[data-status='new'] {
+  background-color: #fef6e7;
+  color: var(--recruit-warning);
+}
+
+.status-pill[data-status='replied'] {
+  background-color: #ecfdf3;
+  color: var(--recruit-success);
+}
+
+/* ── Thread ──────────────────────────────────────────────── */
+
+.inbox-back {
+  margin-bottom: var(--space-3);
+}
+
+.inbox-thread-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding-bottom: var(--space-3);
+  border-bottom: var(--border);
+  margin-bottom: var(--space-3);
+}
+
+.inbox-details {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+  margin-bottom: var(--space-4);
+}
+
+.inbox-details dt {
+  font-size: var(--font-size-xs);
+  color: var(--color-subtle);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+
+.inbox-details dd {
+  font-size: var(--font-size-sm);
+  color: var(--color-ink);
+  margin: 0;
+}
+
+.inbox-messages {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-block: var(--space-4);
+  border-top: var(--border);
+}
+
+.msg {
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+  max-width: 85%;
+}
+
+.msg--applicant {
+  align-self: flex-start;
+  background-color: var(--color-surface);
+}
+
+.msg--staff {
+  align-self: flex-end;
+  border-color: var(--color-ink);
+}
+
+.msg__who {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+  font-size: var(--font-size-xs);
+  font-weight: var(--font-weight-semi);
+  color: var(--color-ink);
+  margin-bottom: 4px;
+}
+
+.msg__time {
+  font-weight: var(--font-weight-normal);
+  color: var(--color-subtle);
+}
+
+.msg__body {
+  font-size: var(--font-size-sm);
+  line-height: var(--line-height-base);
+  color: var(--color-ink);
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* ── Reply form ──────────────────────────────────────────── */
+
+.inbox-reply {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: var(--border);
+}
+
+.field-count {
+  font-size: var(--font-size-xs);
+  color: var(--color-subtle);
+  text-align: right;
+}
+
+.form-error {
+  font-size: var(--font-size-sm);
+  color: var(--recruit-danger);
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--recruit-danger);
+  border-radius: var(--radius-sm);
+  background-color: #fef3f2;
+}
+
+.inbox-reply__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ── Small screens ───────────────────────────────────────── */
+
+@media (max-width: 639px) {
+  .inbox-body {
+    padding: var(--space-4) var(--space-3) var(--space-6);
+  }
+
+  .inbox-card {
+    padding: var(--space-4);
+  }
+
+  .msg {
+    max-width: 95%;
+  }
+}
