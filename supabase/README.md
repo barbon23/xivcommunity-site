@@ -94,6 +94,8 @@ before you configure it.
   code is still the only key to a thread.
 - **Inbox search and filters** run in the browser over the latest 100
   applications, so they stay instant and cost no extra Supabase requests.
+  Threads are ordered by latest activity, so a reply on an older application
+  moves it to the top.
 - **Reference codes:** 8 characters (`XXXX-XXXX`), excluding look-alikes such as
   `I`, `O`, `0` and `1`. The code is the key to the thread — share it only with
   the applicant.
