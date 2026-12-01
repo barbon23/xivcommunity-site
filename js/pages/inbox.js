@@ -276,13 +276,21 @@ function logout(message = '') {
 function visibleApplications() {
   const query = currentSearch.trim().toLowerCase();
 
-  return applications.filter((app) => {
-    if (currentFilter && app.status !== currentFilter) return false;
-    if (!query) return true;
+  return applications
+    .filter((app) => {
+      if (currentFilter && app.status !== currentFilter) return false;
+      if (!query) return true;
 
-    return [app.name, app.ign, app.discord, app.reference, app.preview]
-      .some((value) => String(value || '').toLowerCase().includes(query));
-  });
+      return [app.name, app.ign, app.discord, app.reference, app.preview]
+        .some((value) => String(value || '').toLowerCase().includes(query));
+    })
+    // Most recently active threads first, so a reply on an older application
+    // never sits below stale ones just because it was submitted later.
+    .sort((a, b) => {
+      const aTime = new Date(a.lastActivityAt || a.createdAt).getTime() || 0;
+      const bTime = new Date(b.lastActivityAt || b.createdAt).getTime() || 0;
+      return bTime - aTime;
+    });
 }
 
 function updateCounts() {
