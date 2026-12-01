@@ -128,20 +128,33 @@
   gap: var(--space-2);
 }
 
-/* Phones: primary action full width, social buttons split one even row */
+/* Phones: primary action full width, social buttons split one even row.
+   minmax(0,1fr) keeps the two columns truly equal (1fr alone uses
+   min-content as a floor, which made the buttons uneven on small phones). */
 @media (max-width: 480px) {
   .hero__actions.btn-group {
     display: grid;
-    grid-template-columns: 1fr 1fr;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
   .hero__actions .btn {
     width: 100%;
-    padding-inline: var(--space-3);
+    padding-inline: var(--space-2);
   }
 
   .hero__actions .btn:first-child {
     grid-column: 1 / -1;
+  }
+}
+
+/* Very narrow phones: stack every action full width so labels never clip. */
+@media (max-width: 340px) {
+  .hero__actions.btn-group {
+    grid-template-columns: 1fr;
+  }
+
+  .hero__actions .btn:first-child {
+    grid-column: auto;
   }
 }
 
@@ -712,6 +725,20 @@
   flex-wrap: wrap;
   gap: var(--space-2);
   justify-content: center;
+}
+
+/* Phones: full-width stacked actions so they are easy to tap and never
+   wrap awkwardly onto separate centred lines. */
+@media (max-width: 480px) {
+  .cta-block__actions {
+    display: grid;
+    grid-template-columns: 1fr;
+    width: 100%;
+  }
+
+  .cta-block__actions .btn {
+    width: 100%;
+  }
 }
 
 /* ═══════════════════════════════════════════════════════════
