@@ -24,6 +24,13 @@ browser, and the database tables deny all public access.
 2. Paste the whole of [`schema.sql`](./schema.sql) and click **Run**.
 3. Confirm that `recruitments` and `replies` appear in **Table Editor**.
 
+If the project already existed before **2026-12-01**, also run
+[`migrations/2026-12-01-recruit-uid-read-state.sql`](./migrations/2026-12-01-recruit-uid-read-state.sql)
+once. It adds the CODM UID column and shared officer read state, and backfills
+any UID captured by the old fallback. The site keeps working if you skip it,
+but UIDs are then stored inside the first message and unread badges stay local
+to each browser.
+
 Row Level Security is enabled with no policies, so the public anon key can read
 and write nothing. Only the service role (used server-side) has access.
 
@@ -59,15 +66,18 @@ up the new values.
 
 ## 5. Try it
 
-1. Open `/recruit.html`, submit a test application and save the reference code.
+1. Open `/recruit.html`, submit a test application with your CODM UID and save
+   the reference code.
 2. Open `/inbox.html`, sign in with the officer account, open the application
-   and send a reply.
+   and send a reply. The UID appears in the list and the thread details.
 3. Return to `/recruit.html?ref=YOUR-CODE`; the reply appears within ~15 seconds
    (the page polls). Send a follow-up from the same page and confirm it shows up
    in the inbox.
 4. Go back to `/recruit.html` without the `?ref=` parameter. The **Welcome back**
    card should show the last application on that device, and the **Already
    applied?** box should open any thread from its code.
+5. Open the same thread in two officer browsers. Reading it in one should clear
+   the unread dot in the other within 30 seconds (after the migration is run).
 
 If the form says it is not connected, `SUPABASE_URL` or
 `SUPABASE_SERVICE_ROLE_KEY` is missing or the project was not redeployed.
@@ -89,9 +99,13 @@ before you configure it.
   back in the officer queue (`new`).
 - **Live updates:** the applicant thread polls every 15 seconds; the officer list
   polls every 30 seconds; an open officer thread polls every 15 seconds.
-- **Resume / unread state:** the last reference and "seen" timestamps live in the
-  browser's `localStorage`. They are a convenience, not security: the reference
-  code is still the only key to a thread.
+- **Applicant UID:** every application includes the numeric CODM player UID.
+  It is shown to the applicant in their thread, and officers see it in the inbox
+  list and thread details. Inbox search matches it.
+- **Resume / unread state:** the last reference lives in the browser's
+  `localStorage`. Unread state is shared through `staff_read_at` once the
+  migration is run; without the column it falls back to per-browser timestamps.
+  Neither is security: the reference code is still the only key to a thread.
 - **Inbox search and filters** run in the browser over the latest 100
   applications, so they stay instant and cost no extra Supabase requests.
   Threads are ordered by latest activity, so a reply on an older application
@@ -113,17 +127,14 @@ highest-value additions if the clan wants more automation:
    (Resend free tier: 100 emails/day, or Supabase Edge Functions + SMTP). Add an
    optional email field to the application, store it, and trigger on staff reply.
    This is the single biggest improvement for applicants who close the tab.
-2. **Server-side read state.** The inbox currently remembers "seen" timestamps in
-   the officer's browser. Add `staff_read_at` to `recruitments` and update it when
-   a thread opens to sync unread badges across devices and officers.
-3. **Turnstile + disabled signups.** Both are already supported; turn them on in
+2. **Turnstile + disabled signups.** Both are already supported; turn them on in
    production. They are the cheapest protection against spam applications and
    stray admin accounts.
-4. **Applicant email on file.** Even without notifications, an email lets officers
+3. **Applicant email on file.** Even without notifications, an email lets officers
    recover a lost reference code or follow up outside the chat.
-5. **Pagination / archive.** The inbox loads the latest 100 applications. Add an
+4. **Pagination / archive.** The inbox loads the latest 100 applications. Add an
    "Archived" filter or cursor pagination once the clan passes that volume.
-6. **Custom domain.** Point `xivcommunity.gg` at the Vercel project so shared
+5. **Custom domain.** Point `xivcommunity.gg` at the Vercel project so shared
    thread links use the branded domain instead of `*.vercel.app`.
 
 ## Troubleshooting
@@ -136,5 +147,5 @@ highest-value additions if the clan wants more automation:
 | `list-failed` / `save-failed` | SQL schema not run, or wrong service role key |
 | Turnstile never appears | `TURNSTILE_SITE_KEY` missing, or hostname not allowed in Cloudflare |
 | "Welcome back" card missing | `localStorage` cleared, private browsing, or a different device/browser |
-| Unread dots do not match another officer | Seen state is per browser; add `staff_read_at` for shared state |
+| Unread dots do not match another officer | Run the UID/read-state migration so `staff_read_at` is shared; without it seen state is per browser |
 | Inbox opens "Could not open that application" | Stale `#thread=…` link; click **Back to inbox** and reopen it |

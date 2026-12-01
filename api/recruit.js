@@ -17,6 +17,9 @@ const {
   hashIp,
   makeReference,
   normalizeReference,
+  normalizeUid,
+  extractUid,
+  isMissingColumnError,
   supabaseRequest,
   verifyTurnstile,
   recentSubmissionCount,
@@ -46,13 +49,28 @@ async function handleGet(req, res) {
     return;
   }
 
-  const path =
-    '/rest/v1/recruitments' +
-    `?reference=eq.${encodeURIComponent(ref)}` +
-    '&select=id,reference,name,ign,status,created_at,replies(id,body,author,created_at)' +
-    '&limit=1';
+  const baseSelect = 'id,reference,name,ign,status,created_at,message,replies(id,body,author,created_at)';
+  const uidSelect = baseSelect.replace('ign,', 'ign,uid,');
 
-  const { status, data } = await supabaseRequest(env, path);
+  let { status, data } = await supabaseRequest(
+    env,
+    '/rest/v1/recruitments' +
+      `?reference=eq.${encodeURIComponent(ref)}` +
+      `&select=${uidSelect}` +
+      '&limit=1'
+  );
+
+  // Deployments can land before the uid migration is run. Retry without the
+  // optional column so applications and threads keep working.
+  if (isMissingColumnError(status, data, 'uid')) {
+    ({ status, data } = await supabaseRequest(
+      env,
+      '/rest/v1/recruitments' +
+        `?reference=eq.${encodeURIComponent(ref)}` +
+        `&select=${baseSelect}` +
+        '&limit=1'
+    ));
+  }
 
   if (status >= 400) {
     console.error('[recruit] thread lookup failed', status, data);
@@ -66,6 +84,8 @@ async function handleGet(req, res) {
     sendJSON(res, 404, { error: 'not-found' });
     return;
   }
+
+  const parsed = extractUid(row.uid, row.message);
 
   const replies = (row.replies || [])
     .slice()
@@ -82,9 +102,10 @@ async function handleGet(req, res) {
     status: row.status,
     name: row.name,
     ign: row.ign,
+    uid: parsed.uid,
     createdAt: row.created_at,
     messages: [
-      { author: 'applicant', body: row.message, createdAt: row.created_at },
+      { author: 'applicant', body: parsed.message, createdAt: row.created_at },
       ...replies.map((reply) => ({ author: 'staff', ...reply })),
     ],
   });
@@ -129,30 +150,38 @@ async function handleApply(req, res, env, body) {
   }
 
   const reference = makeReference();
-  const payload = {
+  let payload = {
     reference,
     name: String(body.name).trim(),
     ign: String(body.ign).trim(),
+    uid: normalizeUid(body.uid),
     discord: String(body.discord).trim(),
     message: String(body.message).trim(),
     status: 'new',
     ip_hash: ipHash,
   };
 
-  const { status, data } = await supabaseRequest(env, '/rest/v1/recruitments', {
+  const insert = (record) => supabaseRequest(env, '/rest/v1/recruitments', {
     method: 'POST',
-    body: payload,
+    body: record,
     headers: { Prefer: 'return=representation' },
   });
 
-  if (status >= 400) {
+  let result = await insert(payload);
+
+  // If the uid migration has not been run yet, keep the UID in the message so
+  // the application still saves. The API splits it back out on read, and the
+  // migration can backfill it later.
+  if (isMissingColumnError(result.status, result.data, 'uid')) {
+    const { uid, ...rest } = payload;
+    payload = { ...rest, message: `[uid:${uid}]\n\n${rest.message}` };
+    result = await insert(payload);
+  }
+
+  if (result.status >= 400) {
     // Rare collision on the unique reference code: retry once with a new one.
-    if (status === 409) {
-      const retry = await supabaseRequest(env, '/rest/v1/recruitments', {
-        method: 'POST',
-        body: { ...payload, reference: makeReference() },
-        headers: { Prefer: 'return=representation' },
-      });
+    if (result.status === 409) {
+      const retry = await insert({ ...payload, reference: makeReference() });
 
       if (retry.status < 400) {
         sendJSON(res, 200, { ok: true, reference: retry.data?.[0]?.reference });
@@ -160,7 +189,7 @@ async function handleApply(req, res, env, body) {
       }
     }
 
-    console.error('[recruit] insert failed', status, data);
+    console.error('[recruit] insert failed', result.status, result.data);
     sendJSON(res, 502, { error: 'save-failed' });
     return;
   }

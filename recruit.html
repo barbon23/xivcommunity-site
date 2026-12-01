@@ -83,6 +83,16 @@
                 </div>
 
                 <div class="form-field">
+                  <label class="form-label" for="field-uid">CODM UID</label>
+                  <input class="form-input" id="field-uid" name="uid" type="text"
+                         inputmode="numeric" autocomplete="off" maxlength="25" required
+                         placeholder="Your numeric player UID"
+                         aria-describedby="uid-hint err-uid">
+                  <p class="field-hint" id="uid-hint">Find it in your CODM profile, under your name.</p>
+                  <p class="field-error" id="err-uid" hidden></p>
+                </div>
+
+                <div class="form-field">
                   <label class="form-label" for="field-discord">Discord tag</label>
                   <input class="form-input" id="field-discord" name="discord" type="text"
                          maxlength="40" required placeholder="username or username#0000"
@@ -209,6 +219,7 @@
               <h2 class="recruit-card__heading" id="thread-heading">Your application thread</h2>
               <p class="recruit-thread__meta">
                 Reference <span class="recruit-mono" id="thread-reference"></span>
+                <span id="thread-uid-wrap" hidden> · UID <span class="recruit-mono" id="thread-uid"></span></span>
               </p>
             </div>
             <div class="recruit-thread__head-actions">

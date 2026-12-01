@@ -197,12 +197,19 @@ function initForm() {
   const form = qs('#recruit-form');
   const message = qs('#field-message');
   const counter = qs('#message-count');
+  const uid = qs('#field-uid');
 
   if (message && counter) {
     const update = () => { counter.textContent = `${message.value.length} / 2000`; };
     message.addEventListener('input', update);
     update();
   }
+
+  // CODM UIDs are numeric. Strip anything else as it is typed or pasted.
+  uid?.addEventListener('input', () => {
+    const digits = uid.value.replace(/\D/g, '').slice(0, 25);
+    if (uid.value !== digits) uid.value = digits;
+  });
 
   if (!form) return;
 
@@ -213,6 +220,7 @@ function initForm() {
     const payload = {
       name: qs('#field-name')?.value || '',
       ign: qs('#field-ign')?.value || '',
+      uid: qs('#field-uid')?.value || '',
       discord: qs('#field-discord')?.value || '',
       message: qs('#field-message')?.value || '',
       website: qs('#field-website')?.value || '',
@@ -273,8 +281,13 @@ function validateLocally(payload) {
 
   check('name', payload.name, { label: 'Your name' });
   check('ign', payload.ign, { label: 'In-game name' });
+  check('uid', payload.uid, { min: 6, max: 25, label: 'CODM UID' });
   check('discord', payload.discord, { label: 'Discord tag' });
   check('message', payload.message, { min: 20, max: 2000, label: 'Your message' });
+
+  if (!errors.uid && !/^\d{6,25}$/.test(String(payload.uid || '').trim())) {
+    errors.uid = 'Enter the numeric UID from your CODM profile.';
+  }
 
   return errors;
 }
@@ -476,6 +489,13 @@ function renderThread(data) {
 
   const reference = qs('#thread-reference');
   if (reference) reference.textContent = data.reference;
+
+  const uidWrap = qs('#thread-uid-wrap');
+  const uid = qs('#thread-uid');
+  if (uidWrap && uid) {
+    uid.textContent = data.uid || '';
+    uidWrap.hidden = !data.uid;
+  }
 
   const status = qs('#thread-status');
   if (status) {

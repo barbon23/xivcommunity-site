@@ -101,15 +101,46 @@ function markSeen(app) {
   saveSeen(map);
 }
 
+/**
+ * Store the read timestamp on the application so every officer's unread badge
+ * clears, not just this browser. Older projects without the column keep using
+ * the local seen map and simply ignore the failed write.
+ */
+async function markSharedRead(app) {
+  if (!app?.id) return;
+
+  const readAt = new Date().toISOString();
+  app.staffReadAt = readAt;
+
+  const local = applications.find((item) => item.id === app.id);
+  if (local) local.staffReadAt = readAt;
+
+  try {
+    await authFetch('/api/recruit-admin', {
+      method: 'POST',
+      body: JSON.stringify({ action: 'read', id: app.id }),
+    });
+  } catch {
+    // The local timestamp still clears the badge until the next refresh.
+  }
+
+  updateTitle(applications.filter((item) => isUnread(item, loadSeen())).length);
+}
+
 function isUnread(app, seen) {
-  const seenAt = seen[app.id];
-  if (!seenAt) return app.status === 'new' && app.lastAuthor !== 'staff';
   if (app.lastAuthor && app.lastAuthor !== 'applicant') return false;
 
-  const activity = new Date(app.lastActivityAt || app.createdAt).getTime();
-  const readAt = new Date(seenAt).getTime();
+  // Prefer the shared officer read timestamp, but keep the local one as a
+  // fallback for projects that have not run the staff_read_at migration.
+  const readAt = [app.staffReadAt, seen[app.id]]
+    .map((value) => new Date(value || 0).getTime())
+    .filter((time) => Number.isFinite(time) && time > 0)
+    .sort((a, b) => b - a)[0] || 0;
 
-  return Number.isFinite(activity) && Number.isFinite(readAt) && activity > readAt;
+  if (!readAt) return app.status === 'new';
+
+  const activity = new Date(app.lastActivityAt || app.createdAt).getTime();
+  return Number.isFinite(activity) && activity > readAt;
 }
 
 /* ── UI helpers ─────────────────────────────────────────── */
@@ -281,7 +312,7 @@ function visibleApplications() {
       if (currentFilter && app.status !== currentFilter) return false;
       if (!query) return true;
 
-      return [app.name, app.ign, app.discord, app.reference, app.preview]
+      return [app.name, app.ign, app.uid, app.discord, app.reference, app.preview]
         .some((value) => String(value || '').toLowerCase().includes(query));
     })
     // Most recently active threads first, so a reply on an older application
@@ -326,7 +357,7 @@ function renderList() {
           ${unread ? '<span class="inbox-row__dot" aria-hidden="true"></span>' : ''}
           ${escapeHTML(app.name)}
         </span>
-        <span class="inbox-row__ign">${escapeHTML(app.ign)}</span>
+        <span class="inbox-row__ign">${escapeHTML(app.ign)}${app.uid ? ` · UID ${escapeHTML(app.uid)}` : ''}</span>
         <span class="inbox-row__meta">${escapeHTML(app.discord)} · ${replyLabel} · ${escapeHTML(formatRelative(app.lastActivityAt || app.createdAt))}</span>
         ${app.preview ? `<span class="inbox-row__preview">${escapeHTML(app.preview)}</span>` : ''}
       </span>
@@ -476,6 +507,7 @@ function renderThread(app) {
   if (details) {
     details.innerHTML = `
       <div><dt>In-game name</dt><dd>${escapeHTML(app.ign)}</dd></div>
+      ${app.uid ? `<div><dt>CODM UID</dt><dd>${escapeHTML(app.uid)}</dd></div>` : ''}
       <div><dt>Discord</dt><dd>${escapeHTML(app.discord)}</dd></div>
     `;
   }
@@ -508,10 +540,16 @@ function renderThread(app) {
   const send = qs('#send-reply');
   if (send) send.disabled = app.status === 'closed';
 
+  const seen = loadSeen();
+  const wasUnread = isUnread(app, seen);
+
   markSeen(app);
 
-  const seen = loadSeen();
-  updateTitle(applications.filter((item) => isUnread(item, seen)).length);
+  if (wasUnread || !app.staffReadAt) {
+    markSharedRead(app);
+  } else {
+    updateTitle(applications.filter((item) => isUnread(item, seen)).length);
+  }
 }
 
 async function loadThread(id, { silent = false } = {}) {

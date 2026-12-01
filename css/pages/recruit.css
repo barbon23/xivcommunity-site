@@ -87,6 +87,11 @@
   text-align: right;
 }
 
+.field-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-muted);
+}
+
 .form-error {
   font-size: var(--font-size-sm);
   color: var(--recruit-danger);

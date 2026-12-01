@@ -16,6 +16,8 @@ const {
   sendJSON,
   readBody,
   getQueryParam,
+  extractUid,
+  isMissingColumnError,
   supabaseRequest,
   verifyAdmin,
 } = require('./_recruit.js');
@@ -27,20 +29,52 @@ const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 function mapRow(row, latestReply) {
   const replyCount = Array.isArray(row.replies) ? Number(row.replies[0]?.count || 0) : 0;
   const latest = latestReply || null;
+  const parsed = extractUid(row.uid, row.message);
 
   return {
     id: row.id,
     reference: row.reference,
     name: row.name,
     ign: row.ign,
+    uid: parsed.uid,
     discord: row.discord,
     status: row.status,
     createdAt: row.created_at,
+    staffReadAt: row.staff_read_at || null,
     replyCount,
     lastActivityAt: latest?.created_at || row.created_at,
     lastAuthor: latest?.author === 'staff' ? 'staff' : 'applicant',
-    preview: String(latest?.body || row.message || '').replace(/\s+/g, ' ').slice(0, 140),
+    preview: String(latest?.body || parsed.message || '').replace(/\s+/g, ' ').slice(0, 140),
   };
+}
+
+/**
+ * Select applications while tolerating deployments that land before the
+ * optional uid / staff_read_at migration. Missing columns are removed and the
+ * request is retried.
+ */
+async function selectApplications(env, base, suffix = '') {
+  let optional = ['uid', 'staff_read_at'];
+  let result;
+
+  while (true) {
+    const extra = optional.length ? `,${optional.join(',')}` : '';
+    result = await supabaseRequest(
+      env,
+      `/rest/v1/recruitments?select=${base}${extra}${suffix}`
+    );
+
+    if (result.status < 400) break;
+
+    const missing = optional.find((column) =>
+      isMissingColumnError(result.status, result.data, column)
+    );
+    if (!missing) break;
+
+    optional = optional.filter((column) => column !== missing);
+  }
+
+  return result;
 }
 
 /** Latest reply for each application in one query, keyed by recruitment id. */
@@ -67,10 +101,10 @@ async function handleList(env, req, res) {
   const status = getQueryParam(req, 'status');
   const filter = STATUSES.includes(status) ? `&status=eq.${status}` : '';
 
-  const { status: code, data } = await supabaseRequest(
+  const { status: code, data } = await selectApplications(
     env,
-    '/rest/v1/recruitments?select=id,reference,name,ign,discord,status,created_at,message,replies(count)' +
-      `&order=created_at.desc&limit=100${filter}`
+    'id,reference,name,ign,discord,status,created_at,message,replies(count)',
+    `&order=created_at.desc&limit=100${filter}`
   );
 
   if (code >= 400) {
@@ -94,10 +128,10 @@ async function handleThread(env, req, res) {
     return;
   }
 
-  const { status, data } = await supabaseRequest(
+  const { status, data } = await selectApplications(
     env,
-    `/rest/v1/recruitments?select=id,reference,name,ign,discord,status,created_at,message` +
-      `&id=eq.${id}&limit=1`
+    'id,reference,name,ign,discord,status,created_at,message',
+    `&id=eq.${id}&limit=1`
   );
 
   if (status >= 400) {
@@ -121,11 +155,13 @@ async function handleThread(env, req, res) {
     return;
   }
 
+  const parsed = extractUid(row.uid, row.message);
+
   sendJSON(res, 200, {
     ok: true,
     application: {
       ...mapRow({ ...row, replies: [] }),
-      message: row.message,
+      message: parsed.message,
       replies: (replies.data || []).map((reply) => ({
         id: reply.id,
         author: reply.author === 'applicant' ? 'applicant' : 'staff',
@@ -210,6 +246,36 @@ async function handleStatus(env, body, res) {
   sendJSON(res, 200, { ok: true, status });
 }
 
+async function handleRead(env, body, res) {
+  const id = String(body.id || '');
+
+  if (!UUID_RE.test(id)) {
+    sendJSON(res, 400, { error: 'invalid-id' });
+    return;
+  }
+
+  const readAt = new Date().toISOString();
+  const { status, data } = await supabaseRequest(env, `/rest/v1/recruitments?id=eq.${id}`, {
+    method: 'PATCH',
+    body: { staff_read_at: readAt },
+    headers: { Prefer: 'return=representation' },
+  });
+
+  // Before the migration, the inbox still uses its local seen timestamps.
+  if (isMissingColumnError(status, data, 'staff_read_at')) {
+    sendJSON(res, 200, { ok: true, shared: false });
+    return;
+  }
+
+  if (status >= 400) {
+    console.error('[recruit-admin] read update failed', status, data);
+    sendJSON(res, 502, { error: 'read-failed' });
+    return;
+  }
+
+  sendJSON(res, 200, { ok: true, shared: true, readAt });
+}
+
 module.exports = async (req, res) => {
   try {
     const env = getEnv();
@@ -247,6 +313,7 @@ module.exports = async (req, res) => {
 
       if (action === 'reply') return await handleReply(env, body, res);
       if (action === 'status') return await handleStatus(env, body, res);
+      if (action === 'read') return await handleRead(env, body, res);
 
       sendJSON(res, 400, { error: 'unknown-action' });
       return;

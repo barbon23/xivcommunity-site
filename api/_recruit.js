@@ -238,6 +238,61 @@ async function recentSubmissionCount(env, ipHash) {
 }
 
 /**
+ * Normalize a player UID: digits only, ignoring spaces and dashes.
+ * CODM UIDs are numeric; keeping this strict makes them searchable.
+ * @param {unknown} value
+ * @returns {string}
+ */
+function normalizeUid(value) {
+  return String(value ?? '').replace(/[\s-]/g, '').trim();
+}
+
+/**
+ * Some rows were saved before the uid column existed. In that case the UID was
+ * stored as a `[uid:...]` prefix on the first message. Split it back out.
+ * @param {string} uid
+ * @param {string} message
+ * @returns {{ uid: string, message: string }}
+ */
+function extractUid(uid, message) {
+  const text = String(message ?? '');
+  const stored = String(uid ?? '').trim();
+
+  // With the real column present, leave the message untouched even if it
+  // happens to start with something that looks like the legacy prefix.
+  if (stored) return { uid: stored, message: text };
+
+  const match = text.match(/^\[uid:([^\]]+)\]\s*\n+/i);
+  if (!match) return { uid: '', message: text };
+
+  return {
+    uid: match[1].trim(),
+    message: text.slice(match[0].length),
+  };
+}
+
+/**
+ * PostgREST reports a missing column as 42703 or PGRST204. Optional features
+ * (uid, staff_read_at) use this to fall back instead of failing the request.
+ * @param {number} status
+ * @param {any} data
+ * @param {string} [column]
+ * @returns {boolean}
+ */
+function isMissingColumnError(status, data, column) {
+  if (status < 400) return false;
+
+  const code = String(data?.code || '');
+  const message = `${data?.message || ''} ${data?.details || ''}`.toLowerCase();
+  const isColumnError = code === '42703' || code === 'PGRST204';
+
+  if (!isColumnError) return false;
+  if (!column) return true;
+
+  return message.includes(String(column).toLowerCase());
+}
+
+/**
  * Validate the application payload. Returns a field -> message map (empty = valid).
  * @param {object} body
  * @returns {object}
@@ -248,6 +303,7 @@ function validateApplication(body) {
 
   const name = str(body.name);
   const ign = str(body.ign);
+  const uid = normalizeUid(body.uid);
   const discord = str(body.discord);
   const message = str(body.message);
 
@@ -256,6 +312,9 @@ function validateApplication(body) {
 
   if (!ign) fields.ign = 'Please enter your in-game name.';
   else if (ign.length > 40) fields.ign = 'Keep your in-game name under 40 characters.';
+
+  if (!uid) fields.uid = 'Please enter your CODM UID.';
+  else if (!/^\d{6,25}$/.test(uid)) fields.uid = 'Enter the numeric UID from your CODM profile.';
 
   if (!discord) fields.discord = 'Please enter your Discord tag.';
   else if (discord.length > 40) fields.discord = 'Keep your Discord tag under 40 characters.';
@@ -317,6 +376,9 @@ module.exports = {
   hashIp,
   makeReference,
   normalizeReference,
+  normalizeUid,
+  extractUid,
+  isMissingColumnError,
   supabaseRequest,
   verifyTurnstile,
   recentSubmissionCount,
