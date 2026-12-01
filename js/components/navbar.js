@@ -128,13 +128,13 @@ function buildNavHTML() {
     </nav>
 
     <nav class="bottom-nav" role="navigation" aria-label="Primary">
-      ${bottomLeft}
+      <div class="bottom-nav__side">${bottomLeft}</div>
       <a href="${applyUrl}" class="bottom-nav__join"
          target="_blank" rel="noopener noreferrer"
          aria-label="Join ${CONFIG.CLAN_NAME} on Discord">
         Join
       </a>
-      ${bottomRight}
+      <div class="bottom-nav__side">${bottomRight}</div>
     </nav>
   `;
 }

@@ -14,14 +14,22 @@
   left: 0;
   right: 0;
   z-index: var(--z-nav);
-  display: flex;
-  align-items: stretch;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
   gap: var(--space-1);
   padding: 6px 8px;
   padding-bottom: calc(6px + env(safe-area-inset-bottom, 0px));
   background-color: var(--color-white);
   border-top: var(--border);
+}
+
+/* Each flank of tabs lives in its own equal-width column so the center
+   Join pill stays perfectly centered no matter how the tabs split. */
+.bottom-nav__side {
+  display: flex;
+  align-items: stretch;
+  min-width: 0;
 }
 
 /* Room so page footers are never hidden behind the bar. */
