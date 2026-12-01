@@ -125,6 +125,77 @@
   display: none;
 }
 
+/* ── Resume card (last application on this device) ───────── */
+
+.recruit-resume {
+  padding: var(--space-4);
+  border: 1px solid var(--color-ink);
+  border-radius: var(--radius-card);
+  background-color: var(--color-surface);
+}
+
+.recruit-resume__text {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  margin-bottom: var(--space-1);
+}
+
+.recruit-resume__code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semi);
+  letter-spacing: 0.08em;
+  color: var(--color-ink);
+  margin-bottom: var(--space-2);
+}
+
+.recruit-resume__status {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  line-height: var(--line-height-base);
+  margin-bottom: var(--space-3);
+}
+
+.recruit-resume__status[data-tone='unread'] {
+  color: var(--recruit-success);
+  font-weight: var(--font-weight-semi);
+}
+
+.recruit-resume__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* ── Lookup card (check an existing application) ─────────── */
+
+.recruit-lookup {
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius-card);
+  background-color: var(--color-white);
+}
+
+.recruit-lookup__text {
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  line-height: var(--line-height-base);
+  margin-bottom: var(--space-3);
+}
+
+.recruit-lookup__form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  align-items: flex-start;
+}
+
+.recruit-lookup__input {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
 /* ── Sidebar ─────────────────────────────────────────────── */
 
 .recruit-side {
@@ -232,6 +303,20 @@
   margin-bottom: var(--space-1);
 }
 
+.recruit-thread__head-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
+.recruit-thread__buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-1);
+}
+
 .recruit-thread__meta {
   font-size: var(--font-size-sm);
   color: var(--color-muted);
@@ -331,6 +416,11 @@
 /* ── Small screens ───────────────────────────────────────── */
 
 @media (max-width: 639px) {
+  .recruit-header__title {
+    font-size: clamp(1.75rem, 8vw, 2.5rem);
+    overflow-wrap: anywhere;
+  }
+
   .recruit-form-card,
   .recruit-thread-card,
   .recruit-success {
@@ -344,5 +434,13 @@
   .recruit-thread__head {
     flex-direction: column;
     align-items: flex-start;
+  }
+
+  .recruit-thread__head-actions {
+    align-items: flex-start;
+  }
+
+  .recruit-thread__buttons {
+    justify-content: flex-start;
   }
 }

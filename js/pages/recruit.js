@@ -10,11 +10,14 @@
  * All traffic goes to /api/recruit; the Supabase keys never reach the browser.
  */
 
-import { escapeHTML } from '../utils/format.js';
+import { escapeHTML, formatRelative } from '../utils/format.js';
 import { qs } from '../utils/dom.js';
 
 const API = '/api/recruit';
 const POLL_MS = 15000;
+const BASE_TITLE = document.title;
+const STORAGE_REF = 'xiv-recruit-last-reference';
+const STORAGE_SEEN = 'xiv-recruit-seen:';
 
 const startedAt = Date.now();
 
@@ -24,6 +27,7 @@ const state = {
   turnstileReady: false,
   pollTimer: null,
   lastSnapshot: '',
+  lastChecked: 0,
 };
 
 const STATUS_LABELS = {
@@ -43,6 +47,63 @@ function showView(name) {
     const el = qs(`#view-${view}`);
     if (el) el.hidden = view !== name;
   });
+}
+
+/* ── Remembering the last reference on this device ───────── */
+
+function readStoredReference() {
+  try {
+    return normalizeReference(localStorage.getItem(STORAGE_REF) || '');
+  } catch {
+    return '';
+  }
+}
+
+function storeReference(reference) {
+  if (!reference) return;
+  try {
+    localStorage.setItem(STORAGE_REF, reference);
+  } catch {
+    // Private mode or storage disabled — the lookup box still works.
+  }
+}
+
+function readSeen(reference) {
+  try {
+    return localStorage.getItem(STORAGE_SEEN + reference) || '';
+  } catch {
+    return '';
+  }
+}
+
+function markSeen(reference, isoDate) {
+  if (!reference || !isoDate) return;
+  try {
+    localStorage.setItem(STORAGE_SEEN + reference, isoDate);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+function forgetReference(reference) {
+  try {
+    localStorage.removeItem(STORAGE_REF);
+    if (reference) localStorage.removeItem(STORAGE_SEEN + reference);
+  } catch {
+    // Ignore storage failures.
+  }
+}
+
+/** Count officer messages newer than the last time this device opened the thread. */
+function countUnread(messages, reference) {
+  const seen = readSeen(reference);
+  const seenAt = seen ? new Date(seen).getTime() : 0;
+
+  return messages.filter((entry) => {
+    if (entry.author !== 'staff') return false;
+    const time = new Date(entry.createdAt).getTime();
+    return Number.isNaN(time) || !seenAt || time > seenAt;
+  }).length;
 }
 
 /* ── Errors ─────────────────────────────────────────────── */
@@ -218,10 +279,127 @@ function validateLocally(payload) {
   return errors;
 }
 
+/* ── Lookup form (check an existing application) ────────── */
+
+function normalizeReference(value) {
+  const digits = String(value || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 8);
+  if (digits.length !== 8) return '';
+  return `${digits.slice(0, 4)}-${digits.slice(4)}`;
+}
+
+function initLookup() {
+  const form = qs('#lookup-form');
+  if (!form) return;
+
+  const input = qs('#lookup-code');
+  const error = qs('#lookup-error');
+
+  input?.addEventListener('input', () => {
+    const caret = input.selectionStart;
+    input.value = input.value.toUpperCase();
+    if (caret !== null) input.setSelectionRange(caret, caret);
+    if (error) error.hidden = true;
+  });
+
+  form.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (error) error.hidden = true;
+
+    const reference = normalizeReference(input?.value);
+
+    if (!reference) {
+      if (error) {
+        error.textContent = 'Enter the 8-character code from your application.';
+        error.hidden = false;
+      }
+      input?.focus();
+      return;
+    }
+
+    window.location.href = `?ref=${encodeURIComponent(reference)}`;
+  });
+}
+
+/* ── Resume card (last application on this device) ───────── */
+
+async function initResume() {
+  const card = qs('#resume-card');
+  if (!card) return;
+
+  // The thread view already shows everything; don't fetch twice.
+  if (getParam('ref')) {
+    card.hidden = true;
+    return;
+  }
+
+  const reference = readStoredReference();
+  if (!reference) {
+    card.hidden = true;
+    return;
+  }
+
+  const code = qs('#resume-reference');
+  if (code) code.textContent = reference;
+
+  const open = qs('#resume-open');
+  if (open) open.href = `?ref=${encodeURIComponent(reference)}`;
+
+  const status = qs('#resume-status');
+  if (status) {
+    status.textContent = 'Checking your latest update…';
+    delete status.dataset.tone;
+  }
+
+  card.hidden = false;
+
+  qs('#resume-forget')?.addEventListener('click', () => {
+    forgetReference(reference);
+    card.hidden = true;
+  });
+
+  try {
+    const response = await fetch(`${API}?ref=${encodeURIComponent(reference)}`);
+    const data = await response.json().catch(() => ({}));
+
+    if (response.status === 404) {
+      forgetReference(reference);
+      card.hidden = true;
+      return;
+    }
+
+    if (!response.ok || !data.ok) {
+      if (status) status.textContent = 'Your last application is saved on this device.';
+      return;
+    }
+
+    const messages = Array.isArray(data.messages) ? data.messages : [];
+    const unread = countUnread(messages, reference);
+    const last = messages[messages.length - 1];
+
+    if (status) {
+      if (unread) {
+        status.textContent = unread === 1
+          ? 'You have a new reply from an officer.'
+          : `You have ${unread} new replies from an officer.`;
+        status.dataset.tone = 'unread';
+      } else {
+        const label = STATUS_LABELS[data.status] || STATUS_LABELS.new;
+        status.textContent = last
+          ? `${label} · last update ${formatRelative(last.createdAt)}`
+          : label;
+        status.dataset.tone = data.status;
+      }
+    }
+  } catch {
+    if (status) status.textContent = 'Your last application is saved on this device.';
+  }
+}
+
 /* ── Success view ───────────────────────────────────────── */
 
 function showSuccess(reference) {
   state.reference = reference;
+  storeReference(reference);
 
   const code = qs('#success-reference');
   if (code) code.textContent = reference;
@@ -265,10 +443,36 @@ function formatStamp(iso) {
   });
 }
 
+function updatePollNote(status) {
+  const poll = qs('#thread-poll');
+  if (!poll) return;
+
+  if (status === 'closed') {
+    poll.textContent = 'This thread is closed. Start a new application if you need to reapply.';
+    return;
+  }
+
+  const checked = state.lastChecked
+    ? new Date(state.lastChecked).toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })
+    : '';
+
+  poll.textContent = checked
+    ? `Checking for replies every 15 seconds · last checked ${checked}`
+    : 'Checking for replies every 15 seconds…';
+}
+
 function renderThread(data) {
   const snapshot = JSON.stringify(data);
-  if (snapshot === state.lastSnapshot) return;
+  if (snapshot === state.lastSnapshot) {
+    state.lastChecked = Date.now();
+    updatePollNote(data.status);
+    return;
+  }
+
+  const firstRender = !state.lastSnapshot;
+  const nearBottom = window.innerHeight + window.scrollY >= document.body.scrollHeight - 200;
   state.lastSnapshot = snapshot;
+  state.lastChecked = Date.now();
 
   const reference = qs('#thread-reference');
   if (reference) reference.textContent = data.reference;
@@ -282,28 +486,40 @@ function renderThread(data) {
   const messages = qs('#thread-messages');
   if (!messages) return;
 
-  messages.innerHTML = (data.messages || []).map((entry) => {
+  const entries = Array.isArray(data.messages) ? data.messages : [];
+
+  messages.innerHTML = entries.map((entry) => {
     const staff = entry.author === 'staff';
+    const full = formatStamp(entry.createdAt);
+
     return `
       <article class="msg ${staff ? 'msg--staff' : 'msg--applicant'}">
         <p class="msg__who">
           ${staff ? 'XIVCOMMUNITY officer' : 'You'}
-          <span class="msg__time">${escapeHTML(formatStamp(entry.createdAt))}</span>
+          <span class="msg__time" title="${escapeHTML(full)}">${escapeHTML(formatRelative(entry.createdAt))}</span>
         </p>
         <p class="msg__body">${escapeHTML(entry.body)}</p>
       </article>
     `;
   }).join('');
 
-  const poll = qs('#thread-poll');
-  if (poll) {
-    poll.textContent = data.status === 'closed'
-      ? 'This thread is closed. Start a new application below if you need to reapply.'
-      : 'Checking for replies every few seconds…';
-  }
+  const last = entries[entries.length - 1];
+  if (last) markSeen(data.reference, last.createdAt);
+
+  updatePollNote(data.status);
 
   const composer = qs('#thread-reply-form');
   if (composer) composer.hidden = data.status === 'closed';
+
+  // When a new message arrives while the tab is in the background, flag it in
+  // the tab title so the applicant notices on return.
+  if (!firstRender && last?.author === 'staff' && document.hidden) {
+    document.title = 'New officer reply — XIVCOMMUNITY';
+  }
+
+  if (!firstRender && last && nearBottom) {
+    messages.lastElementChild?.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  }
 }
 
 async function loadThread(reference) {
@@ -427,14 +643,48 @@ function initThreadReply(reference) {
   });
 }
 
+function initThreadChrome(reference) {
+  qs('#thread-refresh')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    button.disabled = true;
+    button.textContent = 'Refreshing…';
+
+    await loadThread(reference);
+
+    button.disabled = false;
+    button.textContent = 'Refresh';
+  });
+
+  qs('#thread-copy-link')?.addEventListener('click', async (event) => {
+    const button = event.currentTarget;
+    const link = `${window.location.origin}/recruit.html?ref=${encodeURIComponent(reference)}`;
+
+    try {
+      await navigator.clipboard.writeText(link);
+      button.textContent = 'Copied';
+    } catch {
+      button.textContent = 'Copy failed';
+    }
+
+    window.setTimeout(() => { button.textContent = 'Copy link'; }, 2000);
+  });
+}
+
 function initThread(reference) {
+  state.reference = reference;
+  storeReference(reference);
+
   showView('thread');
   initThreadReply(reference);
+  initThreadChrome(reference);
   loadThread(reference);
   startPolling(reference);
 
   document.addEventListener('visibilitychange', () => {
-    if (!document.hidden && state.pollTimer) loadThread(reference);
+    if (document.hidden) return;
+
+    document.title = BASE_TITLE;
+    if (state.pollTimer) loadThread(reference);
   });
 }
 
@@ -442,6 +692,7 @@ function initThread(reference) {
 
 async function boot() {
   initForm();
+  initLookup();
   initSuccessActions();
 
   const reference = getParam('ref').trim();
@@ -462,6 +713,7 @@ async function boot() {
   }
 
   showView('form');
+  initResume();
 
   try {
     const response = await fetch(API);

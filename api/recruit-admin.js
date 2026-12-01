@@ -24,8 +24,9 @@ const STATUSES = ['new', 'replied', 'closed'];
 const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 /** Shape a database row for the inbox UI. */
-function mapRow(row) {
+function mapRow(row, latestReply) {
   const replyCount = Array.isArray(row.replies) ? Number(row.replies[0]?.count || 0) : 0;
+  const latest = latestReply || null;
 
   return {
     id: row.id,
@@ -36,7 +37,30 @@ function mapRow(row) {
     status: row.status,
     createdAt: row.created_at,
     replyCount,
+    lastActivityAt: latest?.created_at || row.created_at,
+    lastAuthor: latest?.author === 'staff' ? 'staff' : 'applicant',
+    preview: String(latest?.body || row.message || '').replace(/\s+/g, ' ').slice(0, 140),
   };
+}
+
+/** Latest reply for each application in one query, keyed by recruitment id. */
+async function loadLatestReplies(env, ids) {
+  const map = new Map();
+  if (!ids.length) return map;
+
+  const { status, data } = await supabaseRequest(
+    env,
+    '/rest/v1/replies?select=recruitment_id,author,body,created_at' +
+      `&recruitment_id=in.(${ids.join(',')})&order=created_at.desc&limit=1000`
+  );
+
+  if (status >= 400) return map; // previews are a nicety; never fail the list
+
+  for (const reply of Array.isArray(data) ? data : []) {
+    if (!map.has(reply.recruitment_id)) map.set(reply.recruitment_id, reply);
+  }
+
+  return map;
 }
 
 async function handleList(env, req, res) {
@@ -45,7 +69,7 @@ async function handleList(env, req, res) {
 
   const { status: code, data } = await supabaseRequest(
     env,
-    `/rest/v1/recruitments?select=id,reference,name,ign,discord,status,created_at,replies(count)` +
+    '/rest/v1/recruitments?select=id,reference,name,ign,discord,status,created_at,message,replies(count)' +
       `&order=created_at.desc&limit=100${filter}`
   );
 
@@ -55,8 +79,11 @@ async function handleList(env, req, res) {
     return;
   }
 
-  const rows = Array.isArray(data) ? data.map(mapRow) : [];
-  sendJSON(res, 200, { ok: true, applications: rows });
+  const rows = Array.isArray(data) ? data : [];
+  const latest = await loadLatestReplies(env, rows.map((row) => row.id));
+  const applications = rows.map((row) => mapRow(row, latest.get(row.id)));
+
+  sendJSON(res, 200, { ok: true, applications });
 }
 
 async function handleThread(env, req, res) {
@@ -193,6 +220,11 @@ module.exports = async (req, res) => {
 
     const auth = await verifyAdmin(env, req);
     if (!auth.ok) {
+      if (auth.reason === 'forbidden') {
+        sendJSON(res, 403, { error: 'forbidden' });
+        return;
+      }
+
       sendJSON(res, 401, { error: 'unauthorized' });
       return;
     }

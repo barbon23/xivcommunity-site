@@ -61,13 +61,19 @@
     <!-- ── Inbox list ────────────────────────────────────── -->
     <section id="view-inbox" hidden>
       <div class="inbox-toolbar">
-        <div class="filter-row" id="inbox-filters" role="group" aria-label="Filter by status">
-          <button class="filter-chip filter-chip--active" data-status="" type="button">All</button>
-          <button class="filter-chip" data-status="new" type="button">New</button>
-          <button class="filter-chip" data-status="replied" type="button">Replied</button>
-          <button class="filter-chip" data-status="closed" type="button">Closed</button>
+        <div class="inbox-toolbar__row">
+          <input class="form-input inbox-search" id="inbox-search" type="search"
+                 placeholder="Search name, IGN, Discord, or code" aria-label="Search applications"
+                 autocomplete="off" spellcheck="false">
+          <button class="btn btn--ghost btn--sm" id="refresh-list" type="button">Refresh</button>
         </div>
-        <button class="btn btn--ghost btn--sm" id="refresh-list" type="button">Refresh</button>
+
+        <div class="filter-row" id="inbox-filters" role="group" aria-label="Filter by status">
+          <button class="filter-chip filter-chip--active" data-status="" type="button">All <span class="filter-chip__count" data-count="all"></span></button>
+          <button class="filter-chip" data-status="new" type="button">New <span class="filter-chip__count" data-count="new"></span></button>
+          <button class="filter-chip" data-status="replied" type="button">Replied <span class="filter-chip__count" data-count="replied"></span></button>
+          <button class="filter-chip" data-status="closed" type="button">Closed <span class="filter-chip__count" data-count="closed"></span></button>
+        </div>
       </div>
 
       <div class="inbox-list" id="inbox-list" aria-live="polite"></div>
@@ -86,14 +92,31 @@
             <h1 class="inbox-heading" id="thread-name">Applicant</h1>
             <p class="inbox-muted" id="thread-meta"></p>
           </div>
-          <span class="status-pill" id="thread-status">—</span>
+          <div class="inbox-thread-head__actions">
+            <span class="status-pill" id="thread-status">—</span>
+            <a class="btn btn--ghost btn--sm" id="open-applicant-view" href="#"
+               target="_blank" rel="noopener noreferrer">Preview applicant view</a>
+          </div>
         </div>
 
         <dl class="inbox-details" id="thread-details"></dl>
+        <p class="inbox-live" id="thread-live">Updates automatically every 15 seconds.</p>
 
         <div class="inbox-messages" id="thread-messages" aria-live="polite"></div>
 
         <form id="reply-form" class="inbox-reply">
+          <div class="inbox-template-row">
+            <label class="form-label" for="reply-template">Quick reply</label>
+            <select class="form-select inbox-template-select" id="reply-template">
+              <option value="">Choose a template…</option>
+              <option value="greeting">Greeting</option>
+              <option value="need-info">Ask for more details</option>
+              <option value="accepted">Accepted</option>
+              <option value="declined">Not accepted</option>
+              <option value="closing">Closing the thread</option>
+            </select>
+          </div>
+
           <div class="form-field">
             <label class="form-label" for="reply-body">Reply</label>
             <textarea class="form-textarea" id="reply-body" maxlength="2000" rows="4"
@@ -108,6 +131,8 @@
             <button class="btn btn--ghost btn--sm" id="close-thread" type="button">Mark closed</button>
             <button class="btn btn--ghost btn--sm" id="reopen-thread" type="button" hidden>Reopen</button>
           </div>
+
+          <p class="inbox-hint">Tip: press Ctrl + Enter to send.</p>
         </form>
       </div>
     </section>

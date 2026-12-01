@@ -6,11 +6,15 @@
  * recruit.html?ref=… within one poll.
  */
 
-import { escapeHTML } from '../utils/format.js';
+import { escapeHTML, formatRelative } from '../utils/format.js';
 import { qs } from '../utils/dom.js';
 
 const STORAGE_KEY = 'xiv-recruit-session';
+const SEEN_KEY = 'xiv-recruit-inbox-seen';
+const BASE_TITLE = document.title;
 const LIST_REFRESH_MS = 30000;
+const THREAD_REFRESH_MS = 15000;
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 const STATUS_LABELS = {
   new: 'New',
@@ -18,9 +22,29 @@ const STATUS_LABELS = {
   closed: 'Closed',
 };
 
+const TEMPLATES = {
+  greeting:
+    'Hi {name}, thanks for applying to XIVCOMMUNITY! I am one of the officers reviewing your application. Do you have a few minutes to chat about your experience and availability?',
+  'need-info':
+    'Thanks for your application, {name}. Before we decide, could you tell us a little more about your availability, your current rank, and what you are looking for in a clan?',
+  accepted:
+    'Welcome to XIVCOMMUNITY, {name}! Your application has been accepted. Please join our Discord at https://discord.gg/xivcommunity and an officer will get you set up.',
+  declined:
+    'Hi {name}, thank you for taking the time to apply to XIVCOMMUNITY. We are not able to offer you a spot right now, but you are welcome to apply again in the future.',
+  closing:
+    'Thanks for chatting with us, {name}. I will close this thread now. If anything changes, you can start a new application anytime.',
+};
+
 let session = null;
+let applications = [];
 let currentId = '';
+let currentApp = null;
 let currentFilter = '';
+let currentSearch = '';
+let sending = false;
+let threadTimer = null;
+let lastThreadSnapshot = '';
+let searchTimer = null;
 
 /* ── Session storage ────────────────────────────────────── */
 
@@ -41,6 +65,51 @@ function saveSession(next) {
 function clearSession() {
   session = null;
   localStorage.removeItem(STORAGE_KEY);
+}
+
+/* ── Seen state (per officer device, no schema change) ──── */
+
+function loadSeen() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(SEEN_KEY) || '{}');
+    return parsed && typeof parsed === 'object' ? parsed : {};
+  } catch {
+    return {};
+  }
+}
+
+function saveSeen(map) {
+  try {
+    localStorage.setItem(SEEN_KEY, JSON.stringify(map));
+  } catch {
+    // Private mode or storage disabled — the status pills still work.
+  }
+}
+
+function markSeen(app) {
+  if (!app?.id) return;
+
+  const map = loadSeen();
+  const lastReply = Array.isArray(app.replies) ? app.replies[app.replies.length - 1] : null;
+  map[app.id] = lastReply?.createdAt || app.lastActivityAt || app.createdAt || new Date().toISOString();
+
+  const keys = Object.keys(map);
+  if (keys.length > 300) {
+    for (const key of keys.slice(0, keys.length - 300)) delete map[key];
+  }
+
+  saveSeen(map);
+}
+
+function isUnread(app, seen) {
+  const seenAt = seen[app.id];
+  if (!seenAt) return app.status === 'new' && app.lastAuthor !== 'staff';
+  if (app.lastAuthor && app.lastAuthor !== 'applicant') return false;
+
+  const activity = new Date(app.lastActivityAt || app.createdAt).getTime();
+  const readAt = new Date(seenAt).getTime();
+
+  return Number.isFinite(activity) && Number.isFinite(readAt) && activity > readAt;
 }
 
 /* ── UI helpers ─────────────────────────────────────────── */
@@ -73,6 +142,15 @@ function statusPill(status) {
   return `<span class="status-pill" data-status="${escapeHTML(status)}">${
     escapeHTML(STATUS_LABELS[status] || status)
   }</span>`;
+}
+
+function updateTitle(unread) {
+  document.title = unread > 0 ? `(${unread}) Recruitment inbox` : BASE_TITLE;
+}
+
+function threadIdFromHash() {
+  const match = window.location.hash.match(/^#thread=([0-9a-f-]{36})$/i);
+  return match && UUID_RE.test(match[1]) ? match[1] : '';
 }
 
 /* ── API access ─────────────────────────────────────────── */
@@ -169,55 +247,122 @@ function initLogin() {
 
 function logout(message = '') {
   clearSession();
+  stopThreadPolling();
+
+  currentId = '';
+  currentApp = null;
+  applications = [];
+  lastThreadSnapshot = '';
+  currentFilter = '';
+  currentSearch = '';
+  document.title = BASE_TITLE;
+
+  const search = qs('#inbox-search');
+  if (search) search.value = '';
+  qs('#inbox-filters')?.querySelectorAll('.filter-chip').forEach((chip) => {
+    chip.classList.toggle('filter-chip--active', !chip.dataset.status);
+  });
+
+  if (window.location.hash) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+
   showView('login');
-  if (message) setGlobalError(message);
+  setGlobalError(message);
 }
 
 /* ── Inbox list ─────────────────────────────────────────── */
 
-function renderList(applications) {
+function visibleApplications() {
+  const query = currentSearch.trim().toLowerCase();
+
+  return applications.filter((app) => {
+    if (currentFilter && app.status !== currentFilter) return false;
+    if (!query) return true;
+
+    return [app.name, app.ign, app.discord, app.reference, app.preview]
+      .some((value) => String(value || '').toLowerCase().includes(query));
+  });
+}
+
+function updateCounts() {
+  const counts = { all: applications.length, new: 0, replied: 0, closed: 0 };
+
+  for (const app of applications) {
+    counts[app.status] = (counts[app.status] || 0) + 1;
+  }
+
+  document.querySelectorAll('.filter-chip__count').forEach((el) => {
+    const value = counts[el.dataset.count] || 0;
+    el.textContent = value ? String(value) : '';
+  });
+}
+
+function renderList() {
   const list = qs('#inbox-list');
   const empty = qs('#inbox-empty');
   if (!list) return;
 
-  list.innerHTML = applications.map((app) => `
-    <button class="inbox-row" type="button" data-id="${escapeHTML(app.id)}">
+  const seen = loadSeen();
+  const visible = visibleApplications();
+  const unreadTotal = applications.filter((app) => isUnread(app, seen)).length;
+
+  list.innerHTML = visible.map((app) => {
+    const unread = isUnread(app, seen);
+    const replyLabel = `${app.replyCount} ${app.replyCount === 1 ? 'reply' : 'replies'}`;
+
+    return `
+    <button class="inbox-row${unread ? ' inbox-row--unread' : ''}" type="button" data-id="${escapeHTML(app.id)}">
       <span class="inbox-row__main">
-        <span class="inbox-row__name">${escapeHTML(app.name)}</span>
+        <span class="inbox-row__name">
+          ${unread ? '<span class="inbox-row__dot" aria-hidden="true"></span>' : ''}
+          ${escapeHTML(app.name)}
+        </span>
         <span class="inbox-row__ign">${escapeHTML(app.ign)}</span>
-        <span class="inbox-row__meta">${escapeHTML(app.discord)} · ${app.replyCount} ${
-          app.replyCount === 1 ? 'reply' : 'replies'
-        } · ${escapeHTML(formatStamp(app.createdAt))}</span>
+        <span class="inbox-row__meta">${escapeHTML(app.discord)} · ${replyLabel} · ${escapeHTML(formatRelative(app.lastActivityAt || app.createdAt))}</span>
+        ${app.preview ? `<span class="inbox-row__preview">${escapeHTML(app.preview)}</span>` : ''}
       </span>
       ${statusPill(app.status)}
     </button>
-  `).join('');
+  `;
+  }).join('');
 
-  if (empty) empty.hidden = applications.length > 0;
+  if (empty) {
+    empty.hidden = visible.length > 0;
+    empty.textContent = applications.length === 0
+      ? 'No applications yet.'
+      : 'No applications match your search or filter.';
+  }
+
+  updateCounts();
+  updateTitle(unreadTotal);
   setGlobalError('');
 }
 
-async function loadList(status = currentFilter) {
+async function loadList() {
   const list = qs('#inbox-list');
   if (list) list.setAttribute('aria-busy', 'true');
 
   try {
-    const response = await authFetch(
-      `/api/recruit-admin?view=list${status ? `&status=${encodeURIComponent(status)}` : ''}`
-    );
+    const response = await authFetch('/api/recruit-admin?view=list');
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok || !data.ok) {
-      setGlobalError(data.error === 'not-configured'
-        ? 'The backend is not configured yet. Add the Supabase environment variables in Vercel.'
-        : 'Could not load applications.');
+      setGlobalError(
+        data.error === 'forbidden'
+          ? 'This account is not on the officer allowlist. Ask an admin to add it to ADMIN_EMAILS.'
+          : data.error === 'not-configured'
+            ? 'The backend is not configured yet. Add the Supabase environment variables in Vercel.'
+            : 'Could not load applications.'
+      );
       return;
     }
 
-    renderList(data.applications || []);
-  } catch {
+    applications = Array.isArray(data.applications) ? data.applications : [];
+    renderList();
+  } catch (error) {
     // authFetch already redirected on 401; anything else is a network issue.
-    setGlobalError('Could not reach the server.');
+    if (error?.message !== 'unauthorized') setGlobalError('Could not reach the server.');
   } finally {
     if (list) list.removeAttribute('aria-busy');
   }
@@ -239,12 +384,30 @@ function initInbox() {
       el.classList.toggle('filter-chip--active', el === chip);
     });
 
-    loadList();
+    renderList();
+  });
+
+  qs('#inbox-search')?.addEventListener('input', (event) => {
+    const value = event.target.value;
+    window.clearTimeout(searchTimer);
+    searchTimer = window.setTimeout(() => {
+      currentSearch = value;
+      renderList();
+    }, 120);
   });
 
   qs('#refresh-list')?.addEventListener('click', () => loadList());
 
   qs('#back-to-list')?.addEventListener('click', () => {
+    stopThreadPolling();
+    currentId = '';
+    currentApp = null;
+    lastThreadSnapshot = '';
+
+    if (window.location.hash) {
+      window.history.replaceState(null, '', window.location.pathname + window.location.search);
+    }
+
     showView('inbox');
     loadList();
   });
@@ -252,15 +415,38 @@ function initInbox() {
   qs('#logout')?.addEventListener('click', () => logout());
 
   window.setInterval(() => {
-    if (document.hidden) return;
+    if (document.hidden || !session) return;
     if (qs('#view-inbox')?.hidden) return;
     loadList();
   }, LIST_REFRESH_MS);
+
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden || !session) return;
+
+    if (!qs('#view-thread')?.hidden && currentId) {
+      loadThread(currentId, { silent: true });
+    } else if (!qs('#view-inbox')?.hidden) {
+      loadList();
+    }
+  });
+
+  window.addEventListener('hashchange', () => {
+    if (!session) return;
+
+    const id = threadIdFromHash();
+    if (id && id !== currentId) openThread(id, { updateHash: false });
+  });
 }
 
 /* ── Thread ─────────────────────────────────────────────── */
 
 function renderThread(app) {
+  const snapshot = JSON.stringify(app);
+  if (snapshot === lastThreadSnapshot) return;
+  lastThreadSnapshot = snapshot;
+
+  currentApp = app;
+
   const name = qs('#thread-name');
   if (name) name.textContent = app.name;
 
@@ -271,6 +457,11 @@ function renderThread(app) {
   if (status) {
     status.textContent = STATUS_LABELS[app.status] || app.status;
     status.dataset.status = app.status;
+  }
+
+  const preview = qs('#open-applicant-view');
+  if (preview) {
+    preview.href = `/recruit.html?ref=${encodeURIComponent(app.reference)}`;
   }
 
   const details = qs('#thread-details');
@@ -285,7 +476,7 @@ function renderThread(app) {
   if (messages) {
     messages.innerHTML = `
       <article class="msg msg--applicant">
-        <p class="msg__who">Applicant <span class="msg__time">${escapeHTML(formatStamp(app.createdAt))}</span></p>
+        <p class="msg__who">Applicant <span class="msg__time" title="${escapeHTML(formatStamp(app.createdAt))}">${escapeHTML(formatRelative(app.createdAt))}</span></p>
         <p class="msg__body">${escapeHTML(app.message)}</p>
       </article>
       ${(app.replies || []).map((reply) => {
@@ -293,7 +484,7 @@ function renderThread(app) {
 
         return `
         <article class="msg ${fromApplicant ? 'msg--applicant' : 'msg--staff'}">
-          <p class="msg__who">${fromApplicant ? escapeHTML(app.ign || 'Applicant') : 'You'} <span class="msg__time">${escapeHTML(formatStamp(reply.createdAt))}</span></p>
+          <p class="msg__who">${fromApplicant ? escapeHTML(app.ign || 'Applicant') : 'You'} <span class="msg__time" title="${escapeHTML(formatStamp(reply.createdAt))}">${escapeHTML(formatRelative(reply.createdAt))}</span></p>
           <p class="msg__body">${escapeHTML(reply.body)}</p>
         </article>
       `;
@@ -308,15 +499,14 @@ function renderThread(app) {
   if (reply) reply.disabled = app.status === 'closed';
   const send = qs('#send-reply');
   if (send) send.disabled = app.status === 'closed';
+
+  markSeen(app);
+
+  const seen = loadSeen();
+  updateTitle(applications.filter((item) => isUnread(item, seen)).length);
 }
 
-async function openThread(id) {
-  if (!id) return;
-
-  currentId = id;
-  showView('thread');
-  setGlobalError('');
-
+async function loadThread(id, { silent = false } = {}) {
   try {
     const response = await authFetch(
       `/api/recruit-admin?view=thread&id=${encodeURIComponent(id)}`
@@ -324,21 +514,91 @@ async function openThread(id) {
     const data = await response.json().catch(() => ({}));
 
     if (!response.ok || !data.ok) {
-      setGlobalError('Could not open that application.');
-      showView('inbox');
-      return;
+      if (!silent) {
+        setGlobalError('Could not open that application.');
+        showView('inbox');
+        if (window.location.hash) {
+          window.history.replaceState(null, '', window.location.pathname + window.location.search);
+        }
+      }
+      return false;
     }
 
+    // Ignore a slow response if the officer already opened another thread.
+    if (currentId !== id) return false;
+
     renderThread(data.application);
-  } catch {
-    setGlobalError('Could not reach the server.');
+
+    const live = qs('#thread-live');
+    if (live) {
+      const checked = new Date().toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' });
+      live.textContent = `Updates automatically every 15 seconds · last checked ${checked}`;
+    }
+
+    return true;
+  } catch (error) {
+    if (error?.message !== 'unauthorized' && !silent) {
+      setGlobalError('Could not reach the server.');
+    }
+    return false;
   }
+}
+
+function stopThreadPolling() {
+  if (threadTimer !== null) {
+    window.clearInterval(threadTimer);
+    threadTimer = null;
+  }
+}
+
+function startThreadPolling() {
+  stopThreadPolling();
+
+  threadTimer = window.setInterval(() => {
+    if (document.hidden || !currentId || sending) return;
+    if (qs('#view-thread')?.hidden) return;
+    loadThread(currentId, { silent: true });
+  }, THREAD_REFRESH_MS);
+}
+
+async function openThread(id, { updateHash = true } = {}) {
+  if (!id || !UUID_RE.test(id)) return;
+
+  currentId = id;
+  currentApp = null;
+  lastThreadSnapshot = '';
+  showView('thread');
+  setGlobalError('');
+  stopThreadPolling();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+
+  if (updateHash) {
+    window.history.replaceState(null, '', `#thread=${id}`);
+  }
+
+  const ok = await loadThread(id);
+  if (ok) startThreadPolling();
+}
+
+function applyTemplate(key) {
+  const template = TEMPLATES[key];
+  if (!template) return;
+
+  const body = qs('#reply-body');
+  if (!body) return;
+
+  const name = currentApp?.name || 'there';
+  body.value = template.replace(/\{name\}/g, name);
+  body.dispatchEvent(new Event('input'));
+  body.focus();
+  body.setSelectionRange(body.value.length, body.value.length);
 }
 
 function initThreadActions() {
   const form = qs('#reply-form');
   const body = qs('#reply-body');
   const counter = qs('#reply-count');
+  const template = qs('#reply-template');
 
   if (body && counter) {
     const update = () => { counter.textContent = `${body.value.length} / 2000`; };
@@ -346,8 +606,21 @@ function initThreadActions() {
     update();
   }
 
+  template?.addEventListener('change', (event) => {
+    applyTemplate(event.target.value);
+    event.target.value = '';
+  });
+
+  body?.addEventListener('keydown', (event) => {
+    if ((event.ctrlKey || event.metaKey) && event.key === 'Enter') {
+      event.preventDefault();
+      form?.requestSubmit();
+    }
+  });
+
   form?.addEventListener('submit', async (event) => {
     event.preventDefault();
+    if (sending) return;
 
     const error = qs('#reply-error');
     const button = qs('#send-reply');
@@ -360,6 +633,7 @@ function initThreadActions() {
       return;
     }
 
+    sending = true;
     if (button) { button.disabled = true; button.textContent = 'Sending…'; }
 
     try {
@@ -375,10 +649,17 @@ function initThreadActions() {
       }
 
       if (body) { body.value = ''; if (counter) counter.textContent = '0 / 2000'; }
-      await openThread(currentId);
-    } catch {
-      if (error) { error.textContent = 'Could not reach the server.'; error.hidden = false; }
+
+      lastThreadSnapshot = '';
+      await loadThread(currentId);
+      await loadList();
+    } catch (err) {
+      if (err?.message !== 'unauthorized' && error) {
+        error.textContent = 'Could not reach the server.';
+        error.hidden = false;
+      }
     } finally {
+      sending = false;
       if (button) { button.disabled = false; button.textContent = 'Send reply'; }
     }
   });
@@ -390,9 +671,16 @@ function initThreadActions() {
         body: JSON.stringify({ action: 'status', id: currentId, status }),
       });
 
-      if (response.ok) await openThread(currentId);
-    } catch {
-      setGlobalError('Could not update the status.');
+      if (!response.ok) {
+        setGlobalError('Could not update the status.');
+        return;
+      }
+
+      lastThreadSnapshot = '';
+      await loadThread(currentId);
+      await loadList();
+    } catch (err) {
+      if (err?.message !== 'unauthorized') setGlobalError('Could not update the status.');
     }
   };
 
@@ -409,6 +697,9 @@ async function openInbox() {
   if (user) user.textContent = session?.email || '';
 
   await loadList();
+
+  const deepLink = threadIdFromHash();
+  if (deepLink) await openThread(deepLink, { updateHash: false });
 }
 
 async function boot() {

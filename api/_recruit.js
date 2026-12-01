@@ -269,6 +269,8 @@ function validateApplication(body) {
 
 /**
  * Verify an admin session by calling Supabase Auth with the caller's token.
+ * When ADMIN_EMAILS is set (comma-separated), only those accounts are allowed,
+ * so a stray Supabase signup cannot read the inbox.
  * @param {object} env
  * @param {object} req
  * @returns {Promise<{ ok: boolean, user?: object }>}
@@ -288,7 +290,18 @@ async function verifyAdmin(env, req) {
   if (!response.ok) return { ok: false };
 
   const user = await response.json().catch(() => null);
-  return user ? { ok: true, user } : { ok: false };
+  if (!user) return { ok: false };
+
+  const allowed = String(process.env.ADMIN_EMAILS || '')
+    .split(',')
+    .map((email) => email.trim().toLowerCase())
+    .filter(Boolean);
+
+  if (allowed.length && !allowed.includes(String(user.email || '').toLowerCase())) {
+    return { ok: false, reason: 'forbidden' };
+  }
+
+  return { ok: true, user };
 }
 
 module.exports = {

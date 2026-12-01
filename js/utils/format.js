@@ -88,6 +88,37 @@ export function postSlug(post) {
 }
 
 /**
+ * Format an ISO timestamp as a short relative time ("just now", "5 min ago").
+ * Anything older than a week falls back to a short date.
+ * @param {string} isoDate
+ * @param {number} [now] — epoch ms, useful for deterministic tests
+ * @returns {string}
+ */
+export function formatRelative(isoDate, now = Date.now()) {
+  if (!isoDate) return '';
+
+  const date = new Date(isoDate);
+  const time = date.getTime();
+  if (Number.isNaN(time)) return '';
+
+  const diff = Math.max(0, now - time);
+  const minute = 60 * 1000;
+  const hour = 60 * minute;
+  const day = 24 * hour;
+
+  if (diff < minute) return 'just now';
+  if (diff < hour) return `${Math.floor(diff / minute)} min ago`;
+  if (diff < day) return `${Math.floor(diff / hour)} hr ago`;
+  if (diff < 7 * day) return `${Math.floor(diff / day)} d ago`;
+
+  return new Intl.DateTimeFormat('en-PH', {
+    month: 'short',
+    day: 'numeric',
+    ...(date.getFullYear() === new Date(now).getFullYear() ? {} : { year: 'numeric' }),
+  }).format(date);
+}
+
+/**
  * Escape HTML special characters to prevent XSS when using innerHTML.
  * @param {string} str
  * @returns {string}

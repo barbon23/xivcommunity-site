@@ -101,11 +101,30 @@
 
 .inbox-toolbar {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: var(--space-3);
+  flex-direction: column;
+  gap: var(--space-2);
   margin-bottom: var(--space-4);
+}
+
+.inbox-toolbar__row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inbox-search {
+  flex: 1;
+  min-width: 0;
+}
+
+.filter-chip__count {
+  margin-left: 6px;
+  opacity: 0.65;
+  font-variant-numeric: tabular-nums;
+}
+
+.filter-chip__count:empty {
+  display: none;
 }
 
 .inbox-list {
@@ -146,9 +165,25 @@
 }
 
 .inbox-row__name {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
   font-size: var(--font-size-base);
   font-weight: var(--font-weight-semi);
   color: var(--color-ink);
+}
+
+.inbox-row--unread {
+  border-color: var(--color-ink);
+  box-shadow: inset 3px 0 0 var(--color-ink);
+}
+
+.inbox-row__dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: var(--recruit-warning);
+  flex-shrink: 0;
 }
 
 .inbox-row__ign {
@@ -160,6 +195,15 @@
   font-size: var(--font-size-xs);
   color: var(--color-subtle);
   overflow-wrap: anywhere;
+}
+
+.inbox-row__preview {
+  max-width: 100%;
+  overflow: hidden;
+  font-size: var(--font-size-sm);
+  color: var(--color-muted);
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
 /* ── Status pill ─────────────────────────────────────────── */
@@ -201,6 +245,13 @@
   margin-bottom: var(--space-3);
 }
 
+.inbox-thread-head__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: var(--space-2);
+}
+
 .inbox-details {
   display: flex;
   flex-wrap: wrap;
@@ -219,6 +270,12 @@
   font-size: var(--font-size-sm);
   color: var(--color-ink);
   margin: 0;
+}
+
+.inbox-live {
+  font-size: var(--font-size-xs);
+  color: var(--color-subtle);
+  margin-bottom: var(--space-3);
 }
 
 .inbox-messages {
@@ -281,6 +338,23 @@
   border-top: var(--border);
 }
 
+.inbox-template-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.inbox-template-select {
+  flex: 1;
+  min-width: 200px;
+}
+
+.inbox-hint {
+  font-size: var(--font-size-xs);
+  color: var(--color-subtle);
+}
+
 .field-count {
   font-size: var(--font-size-xs);
   color: var(--color-subtle);
@@ -315,5 +389,17 @@
 
   .msg {
     max-width: 95%;
+  }
+
+  .inbox-toolbar__row {
+    flex-wrap: wrap;
+  }
+
+  .inbox-search {
+    flex-basis: 100%;
+  }
+
+  .inbox-thread-head__actions {
+    align-items: flex-start;
   }
 }

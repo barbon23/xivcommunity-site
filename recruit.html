@@ -119,12 +119,45 @@
           </div>
 
           <aside class="recruit-side" aria-label="What happens next">
+            <div class="recruit-resume" id="resume-card" hidden>
+              <h2 class="recruit-card__heading">Welcome back</h2>
+              <p class="recruit-resume__text">Your last application on this device:</p>
+              <p class="recruit-resume__code" id="resume-reference">————-————</p>
+              <p class="recruit-resume__status" id="resume-status">Checking your latest update…</p>
+
+              <div class="recruit-resume__actions">
+                <a class="btn btn--dark btn--sm" id="resume-open" href="/recruit.html">Continue chat</a>
+                <button class="btn btn--ghost btn--sm" id="resume-forget" type="button">Forget</button>
+              </div>
+            </div>
+
+            <div class="recruit-lookup">
+              <h2 class="recruit-card__heading">Already applied?</h2>
+              <p class="recruit-lookup__text">
+                Enter your reference code to check your application and read officer replies.
+              </p>
+
+              <form id="lookup-form" class="recruit-lookup__form" novalidate>
+                <div class="form-field">
+                  <label class="form-label" for="lookup-code">Reference code</label>
+                  <input class="form-input recruit-lookup__input" id="lookup-code" name="code"
+                         type="text" maxlength="12" autocomplete="off" spellcheck="false"
+                         placeholder="XXXX-XXXX" aria-describedby="lookup-error">
+                  <p class="form-error" id="lookup-error" role="alert" hidden></p>
+                </div>
+
+                <button class="btn btn--dark btn--sm" id="lookup-submit" type="submit">
+                  Check status
+                </button>
+              </form>
+            </div>
+
             <div class="recruit-steps">
               <h2 class="recruit-card__heading">What happens next</h2>
               <ol class="recruit-steps__list">
                 <li><strong>You apply.</strong> Fill the form and you get a reference code.</li>
                 <li><strong>We reply here.</strong> An officer answers in this thread, usually within 24 hours.</li>
-                <li><strong>You come back.</strong> Open <span class="recruit-mono">recruit.html?ref=YOUR-CODE</span> to read and continue the chat.</li>
+                <li><strong>You come back.</strong> Enter your code in <span class="recruit-mono">Already applied?</span> or open <span class="recruit-mono">recruit.html?ref=YOUR-CODE</span>.</li>
               </ol>
             </div>
 
@@ -178,7 +211,14 @@
                 Reference <span class="recruit-mono" id="thread-reference"></span>
               </p>
             </div>
-            <span class="status-pill" id="thread-status">Waiting for a reply</span>
+            <div class="recruit-thread__head-actions">
+              <span class="status-pill" id="thread-status">Waiting for a reply</span>
+              <div class="recruit-thread__buttons">
+                <button class="btn btn--ghost btn--sm" id="thread-refresh" type="button">Refresh</button>
+                <button class="btn btn--ghost btn--sm" id="thread-copy-link" type="button">Copy link</button>
+                <a class="btn btn--ghost btn--sm" href="/recruit.html">New application</a>
+              </div>
+            </div>
           </div>
 
           <div class="recruit-thread__messages" id="thread-messages" aria-live="polite"></div>
