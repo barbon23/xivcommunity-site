@@ -1,11 +1,66 @@
 {
-  "month": "November",
+  "month": "December",
   "showBirthYear": true,
   "celebrants": [
     {
-      "name": "𝐉𝐈𝐑𝐎 𝐗𝐈𝐕",
-      "birthday": "2005-11-30",
-      "banner": "/assets/birthdays/936884902_1515057277300021_5051604665960731681_n.jpg"
+      "name": "𝐌𝐀𝐗𝐘 𝐗𝐈𝐕",
+      "birthday": "2004-12-03",
+      "banner": "/assets/birthdays/MAXY XIV.png"
+    },
+    {
+      "name": "𝐋𝐈𝐀𝐍𝐀 𝐗𝐈𝐕",
+      "birthday": "2005-12-04",
+      "banner": "/assets/birthdays/6.png"
+    },
+    {
+      "name": "𝐉𝐀𝐘𝐃𝐈 𝐗𝐈𝐕",
+      "birthday": "2007-12-04",
+      "banner": "/assets/birthdays/JAYDI XIV.png"
+    },
+    {
+      "name": "ƁÒ𝐑𝐆 𝐗𝐈𝐕",
+      "birthday": "2007-12-04",
+      "banner": "/assets/birthdays/BÒRG XIV.png"
+    },
+    {
+      "name": "𝐉𝐎𝐒𝐇 𝐗𝐈𝐕",
+      "birthday": "2007-12-05",
+      "banner": "/assets/birthdays/JOSH XIV.png"
+    },
+    {
+      "name": "𝐍𝐀𝐑𝐈 𝐗𝐈𝐕",
+      "birthday": "2003-12-07",
+      "banner": "/assets/birthdays/NARI XIV.png"
+    },
+    {
+      "name": "𝐊𝐀𝐑𝐌𝐀 𝐗𝐈𝐕",
+      "birthday": "2007-12-07",
+      "banner": "/assets/birthdays/KARMA XIV.png"
+    },
+    {
+      "name": "𝐄𝐈𝐆𝐇𝐓 𝐗𝐈𝐕",
+      "birthday": "2006-12-08",
+      "banner": "/assets/birthdays/EIGHT XIV.png"
+    },
+    {
+      "name": "𝐙Á𝐘𝐀 𝐗𝐈𝐕",
+      "birthday": "2009-12-10",
+      "banner": "/assets/birthdays/ZÁYA XIV.png"
+    },
+    {
+      "name": "𝐘𝐎𝐒𝐇𝐈 𝐗𝐈𝐕",
+      "birthday": "2011-12-11",
+      "banner": "/assets/birthdays/YOSHI XIV.png"
+    },
+    {
+      "name": "𝐊𝐀𝐄𝐋 𝐗𝐈𝐕 𝐗𝐈𝐕",
+      "birthday": "2005-12-12",
+      "banner": "/assets/birthdays/KAEL XIV.png"
+    },
+    {
+      "name": "𝐃𝟒𝐑𝐇𝐊 𝐗𝐈𝐕",
+      "birthday": "1998-12-12",
+      "banner": "/assets/birthdays/D4RHK XIV.png"
     }
   ]
 }
