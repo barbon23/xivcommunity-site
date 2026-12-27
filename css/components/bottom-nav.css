@@ -127,3 +127,51 @@
   outline: 2px solid var(--color-ink);
   outline-offset: 2px;
 }
+
+/* ── Floating recruitment chat button (mobile) ──────────── */
+
+.chat-fab {
+  position: fixed;
+  right: var(--space-2);
+  bottom: calc(64px + env(safe-area-inset-bottom, 0px) + var(--space-2));
+  z-index: var(--z-nav);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 48px;
+  height: 48px;
+  border-radius: 50%;
+  border: 1px solid var(--color-ink);
+  background-color: var(--color-ink);
+  color: var(--color-white);
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.22);
+  transition: background-color var(--transition-fast),
+              border-color var(--transition-fast),
+              transform var(--transition-fast);
+}
+
+.chat-fab:hover {
+  background-color: var(--color-ink-3);
+  border-color: var(--color-ink-3);
+}
+
+.chat-fab:active {
+  transform: scale(0.96);
+}
+
+.chat-fab:focus-visible {
+  outline: 2px solid var(--color-ink);
+  outline-offset: 3px;
+}
+
+.chat-fab svg {
+  width: 22px;
+  height: 22px;
+}
+
+/* Desktop already has Recruit in the top nav. */
+@media (min-width: 900px) {
+  .chat-fab {
+    display: none;
+  }
+}

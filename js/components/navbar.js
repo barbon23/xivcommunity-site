@@ -1,6 +1,7 @@
 /**
  * navbar.js — Renders the site navbar (desktop top bar) and the
- * app-style mobile bottom toolbar (five tabs + dark center Join pill).
+ * app-style mobile bottom toolbar (four tabs + dark center Join pill).
+ * Also renders the floating recruitment chat button on mobile.
  * Injects into <header id="site-header">. Marks the active link based
  * on the current pathname. Join URL comes from data/config.json.
  */
@@ -98,11 +99,28 @@ function buildBottomTab({ href, label, match }) {
 function buildNavHTML() {
   const { applyUrl } = getConfig();
 
-  // Bottom bar: Home · Members · Blog left, Join pill center,
-  // Support · Recruit right (Rules stays on desktop nav + footers).
-  const bottomTabs = NAV_LINKS.filter(l => l.href !== '/rules.html');
-  const bottomLeft = bottomTabs.slice(0, 3).map(buildBottomTab).join('');
-  const bottomRight = bottomTabs.slice(3).map(buildBottomTab).join('');
+  // Bottom bar: Home · Members left, Join pill center, Blog · Support
+  // right. Rules stays on the desktop nav + footers, and Recruit is
+  // reached from the desktop nav, footer, and the floating chat button.
+  const bottomTabs = NAV_LINKS.filter(
+    l => l.href !== '/rules.html' && l.href !== '/recruit.html'
+  );
+  const bottomLeft = bottomTabs.slice(0, 2).map(buildBottomTab).join('');
+  const bottomRight = bottomTabs.slice(2).map(buildBottomTab).join('');
+
+  // Do not float the chat button over the chat page itself.
+  const currentPath = window.location.pathname.replace(/\/$/, '').replace(/\.html$/, '');
+  const showChatFab = currentPath !== '/recruit' && currentPath !== '/inbox';
+  const chatFab = showChatFab ? `
+      <a href="/recruit.html" class="chat-fab" aria-label="Recruitment chat" title="Recruitment chat">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
+             stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M20.5 11.5a8 8 0 0 1-8 8H5l1.4-3.1A8 8 0 1 1 20.5 11.5Z"/>
+          <circle cx="9" cy="11.5" r="0.9" fill="currentColor" stroke="none"/>
+          <circle cx="12.5" cy="11.5" r="0.9" fill="currentColor" stroke="none"/>
+          <circle cx="16" cy="11.5" r="0.9" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>` : '';
 
   return `
     <nav class="navbar" role="navigation" aria-label="Main navigation">
@@ -136,6 +154,7 @@ function buildNavHTML() {
       </a>
       <div class="bottom-nav__side">${bottomRight}</div>
     </nav>
+    ${chatFab}
   `;
 }
 
