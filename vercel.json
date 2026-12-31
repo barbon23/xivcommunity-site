@@ -7,7 +7,13 @@
       "headers": [
         { "key": "X-Content-Type-Options", "value": "nosniff" },
         { "key": "X-Frame-Options", "value": "SAMEORIGIN" },
-        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" }
+        { "key": "Referrer-Policy", "value": "strict-origin-when-cross-origin" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" },
+        { "key": "Permissions-Policy", "value": "accelerometer=(), camera=(), geolocation=(), gyroscope=(), magnetometer=(), microphone=(), payment=(), usb=()" },
+        {
+          "key": "Content-Security-Policy",
+          "value": "default-src 'self'; base-uri 'self'; object-src 'none'; frame-ancestors 'self'; form-action 'self'; script-src 'self' 'sha256-1oz9Ipzhq7mwz7hnYZPlZugkGyZ6kxfsb+CUBQ6ycmg=' 'sha256-tLU5RBMHCDhVW/t+CL2XiCiC1j2P1M2vs2Jbo304tH8=' https://unpkg.com https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://raw.githubusercontent.com https://user-images.githubusercontent.com https://github.com; font-src 'self' data: https://cdn.jsdelivr.net; connect-src 'self' data: blob: https://api.github.com https://github.com https://raw.githubusercontent.com https://objects.githubusercontent.com https://www.githubstatus.com https://challenges.cloudflare.com https://unpkg.com; frame-src 'self' blob: https://challenges.cloudflare.com https://github.com; worker-src 'self' blob:; media-src 'self'; manifest-src 'self' blob:"
+        }
       ]
     },
     {
@@ -47,9 +53,9 @@
       ]
     },
     {
-      "source": "/assets/idcards/(.*\\.jfif)",
+      "source": "/assets/birthdays/(.*)",
       "headers": [
-        { "key": "Content-Type", "value": "image/jpeg" }
+        { "key": "Cache-Control", "value": "public, max-age=0, must-revalidate" }
       ]
     },
     {

@@ -12,6 +12,7 @@
 
 import { escapeHTML, formatRelative } from '../utils/format.js';
 import { qs } from '../utils/dom.js';
+import CONFIG from '../config.js';
 
 const API = '/api/recruit';
 const POLL_MS = 15000;
@@ -25,6 +26,7 @@ const state = {
   reference: '',
   token: '',
   turnstileReady: false,
+  turnstileWidgetId: null,
   pollTimer: null,
   lastSnapshot: '',
   lastChecked: 0,
@@ -175,7 +177,7 @@ async function initTurnstile(siteKey) {
     const turnstile = await loadTurnstileScript();
     mount.hidden = false;
 
-    turnstile.render(mount, {
+    state.turnstileWidgetId = turnstile.render(mount, {
       sitekey: siteKey,
       theme: 'light',
       callback: (token) => { state.token = token; },
@@ -188,6 +190,17 @@ async function initTurnstile(siteKey) {
     // Verification is skipped server-side when no secret is configured, so a
     // blocked widget script must not block the form.
     mount.hidden = true;
+  }
+}
+
+/** Give the next submit a fresh one-time Turnstile token after a failure. */
+function resetTurnstile() {
+  state.token = '';
+  if (!state.turnstileReady || state.turnstileWidgetId === null) return;
+  try {
+    window.turnstile?.reset(state.turnstileWidgetId);
+  } catch {
+    // The widget will report its own error callback if it cannot reset.
   }
 }
 
@@ -252,14 +265,22 @@ function initForm() {
       if (!response.ok || !data.ok) {
         if (data.fields) {
           Object.entries(data.fields).forEach(([field, text]) => showFieldError(field, text));
+        } else if (data.error === 'captcha') {
+          showFormError(
+            data.reason === 'captcha-unavailable'
+              ? 'Verification is temporarily unavailable. Please try again in a moment.'
+              : ERROR_MESSAGES.captcha
+          );
         } else {
           showFormError(ERROR_MESSAGES[data.error] || ERROR_MESSAGES['server-error']);
         }
+        resetTurnstile();
         return;
       }
 
       showSuccess(data.reference);
     } catch {
+      resetTurnstile();
       showFormError(ERROR_MESSAGES.network);
     } finally {
       if (button) {
@@ -677,7 +698,8 @@ function initThreadChrome(reference) {
 
   qs('#thread-copy-link')?.addEventListener('click', async (event) => {
     const button = event.currentTarget;
-    const link = `${window.location.origin}/recruit.html?ref=${encodeURIComponent(reference)}`;
+    const siteUrl = String(CONFIG.SITE_URL || window.location.origin).replace(/\/+$/, '');
+    const link = `${siteUrl}/recruit?ref=${encodeURIComponent(reference)}`;
 
     try {
       await navigator.clipboard.writeText(link);

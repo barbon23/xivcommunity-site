@@ -112,8 +112,8 @@ Do this while signed in to the **owner** account (the one that owns the repo):
 1. Go to <https://github.com/settings/developers> → **New OAuth App**.
 2. Fill in:
    - **Application name:** `XIVCOMMUNITY editor`
-   - **Homepage URL:** `https://xivcommunity.gg` (your real domain)
-   - **Authorization callback URL:** `https://xivcommunity.gg/api/callback` ← must match exactly
+   - **Homepage URL:** `https://xivcommunity-site.vercel.app`
+   - **Authorization callback URL:** `https://xivcommunity-site.vercel.app/api/callback` ← must match exactly
 3. After creating, click **Generate a new client secret**, then copy both the
    **Client ID** and the **Client secret**.
 
@@ -132,13 +132,15 @@ variables, only if you want them:
 
 | Name | Purpose |
 |---|---|
-| `ALLOWED_DOMAINS` | lock sign-in popups to your domain, e.g. `xivcommunity.gg` |
+| `ALLOWED_DOMAINS` | lock sign-in popups to your domain, e.g. `xivcommunity-site.vercel.app` |
 | `GITHUB_ALLOW_WORKFLOW_SCOPE` | leave unset — the editor never needs it |
 
 ### 4. Check the CMS config
 
-`admin/config.yml` already points at `barbon23/xivcommunity-site`. If your
-production domain is NOT `xivcommunity.gg`, update the two marked lines:
+`admin/config.yml` already points at `barbon23/xivcommunity-site` and the
+current Vercel URL (`https://xivcommunity-site.vercel.app`). If you later move
+to a custom domain, update the two marked lines there and the OAuth callback
+URL above:
 
 ```yaml
 backend:
@@ -205,9 +207,11 @@ do, otherwise the CMS paths stop matching.
 ## Images
 
 Screenshots and avatars are uploaded through the CMS and stored under
-`/assets/`. Recommended: landscape ~1200–1400px wide `.webp`, avatars square
-≥ 200×200. Cache headers for `/assets/screens` and `/assets/fonts` are set in
-`vercel.json`.
+`/assets/`. The existing roster uses optimized WebP derivatives: member avatars
+256×256 (square), ID cards max 1080px, birthday banners 720×720, and feature /
+marquee screenshots sized to their layout slots (see `data/*.json` paths). Keep
+new uploads similarly sized so the site stays light on the free tier. Cache
+headers for `/assets/*` are set in `vercel.json`.
 
 ---
 
@@ -221,7 +225,8 @@ threads.
 
 Both pages talk only to `/api/recruit*`; the Supabase keys stay in Vercel
 environment variables and never reach the browser. Setup steps (Supabase
-project, SQL schema, accounts, env vars, optional Turnstile) are in
+project, SQL schema, accounts, `ADMIN_EMAILS`, optional Turnstile captcha, and
+optional Discord officer alerts via `DISCORD_WEBHOOK_URL`) are in
 [`supabase/README.md`](./supabase/README.md).
 
 ---
@@ -234,11 +239,19 @@ marker). Changes made in `/admin` commit to `main` and redeploy the same way;
 data responses are served with `max-age=0, must-revalidate` so edits appear
 within ~1 minute of saving.
 
+Security headers (HSTS, CSP, Permissions-Policy, X-Frame-Options, nosniff) are
+set globally in `vercel.json`. The CSP allows the two inline scripts (the
+anniversary guard and Vercel Analytics stub) by SHA-256 hash. If you edit those
+inline scripts, update the `script-src` hashes in `vercel.json` or move the
+script to a file under `/js`. `/admin` is allowed to load Sveltia from
+`unpkg.com` and talk to the GitHub API.
+
 ## Updating the sitemap
 
 `sitemap.xml` lists page-level URLs. Blog post slugs change as editors write
 new posts; add them if you care about post-level sitemap entries. Page
-references use `https://xivcommunity.gg/...`.
+references use `https://xivcommunity-site.vercel.app/...` (canonical URLs drop
+the `.html` extension because `cleanUrls` is enabled).
 
 ---
 

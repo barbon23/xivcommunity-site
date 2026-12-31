@@ -8,18 +8,28 @@
  * only ever holds the short-lived access token + refresh token.
  */
 
-const { getEnv, sendJSON, readBody } = require('./_recruit.js');
+const {
+  getEnv,
+  fetchWithTimeout,
+  isAllowedAdminEmail,
+  sendJSON,
+  readBody,
+} = require('./_recruit.js');
 
 /** Ask Supabase Auth for a token pair. */
 async function requestToken(env, grantType, body) {
-  const response = await fetch(`${env.url}/auth/v1/token?grant_type=${grantType}`, {
-    method: 'POST',
-    headers: {
-      apikey: env.anonKey || env.serviceKey,
-      'Content-Type': 'application/json',
+  const response = await fetchWithTimeout(
+    `${env.url}/auth/v1/token?grant_type=${grantType}`,
+    {
+      method: 'POST',
+      headers: {
+        apikey: env.anonKey || env.serviceKey,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify(body),
     },
-    body: JSON.stringify(body),
-  });
+    8000
+  );
 
   const data = await response.json().catch(() => null);
 
@@ -75,6 +85,12 @@ module.exports = async (req, res) => {
         return;
       }
 
+      // Reject non-officer accounts before any tokens reach the browser.
+      if (!isAllowedAdminEmail(result.session?.email)) {
+        sendJSON(res, 403, { error: 'forbidden' });
+        return;
+      }
+
       sendJSON(res, 200, { ok: true, session: result.session });
       return;
     }
@@ -91,6 +107,12 @@ module.exports = async (req, res) => {
 
       if (result.error) {
         sendJSON(res, 401, { error: result.error });
+        return;
+      }
+
+      // Re-check the allowlist on refresh in case ADMIN_EMAILS changed.
+      if (!isAllowedAdminEmail(result.session?.email)) {
+        sendJSON(res, 403, { error: 'forbidden' });
         return;
       }
 

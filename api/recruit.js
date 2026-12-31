@@ -22,8 +22,11 @@ const {
   isMissingColumnError,
   supabaseRequest,
   verifyTurnstile,
+  turnstileSiteKeyFor,
   recentSubmissionCount,
   validateApplication,
+  notifyNewApplication,
+  notifyApplicantReply,
   getQueryParam,
   MIN_SUBMIT_MS,
   RATE_LIMIT_PER_HOUR,
@@ -39,7 +42,7 @@ async function handleGet(req, res) {
     sendJSON(res, 200, {
       ok: true,
       configured: Boolean(env),
-      turnstileSiteKey: env?.turnstileSiteKey || '',
+      turnstileSiteKey: turnstileSiteKeyFor(env),
     });
     return;
   }
@@ -149,14 +152,17 @@ async function handleApply(req, res, env, body) {
     return;
   }
 
-  const reference = makeReference();
-  let payload = {
-    reference,
+  const application = {
     name: String(body.name).trim(),
     ign: String(body.ign).trim(),
     uid: normalizeUid(body.uid),
     discord: String(body.discord).trim(),
     message: String(body.message).trim(),
+  };
+  const reference = makeReference();
+  let payload = {
+    reference,
+    ...application,
     status: 'new',
     ip_hash: ipHash,
   };
@@ -178,23 +184,30 @@ async function handleApply(req, res, env, body) {
     result = await insert(payload);
   }
 
+  // Rare collision on the unique reference code: retry once with a new one.
+  if (result.status === 409) {
+    const retry = await insert({ ...payload, reference: makeReference() });
+    if (retry.status < 400) result = retry;
+  }
+
   if (result.status >= 400) {
-    // Rare collision on the unique reference code: retry once with a new one.
-    if (result.status === 409) {
-      const retry = await insert({ ...payload, reference: makeReference() });
-
-      if (retry.status < 400) {
-        sendJSON(res, 200, { ok: true, reference: retry.data?.[0]?.reference });
-        return;
-      }
-    }
-
     console.error('[recruit] insert failed', result.status, result.data);
     sendJSON(res, 502, { error: 'save-failed' });
     return;
   }
 
-  sendJSON(res, 200, { ok: true, reference });
+  const saved = Array.isArray(result.data) ? result.data[0] : null;
+  const savedReference = saved?.reference || payload.reference;
+
+  // Officer alert is best-effort and awaited with its own timeout; it never
+  // throws and never prevents the applicant from getting their reference.
+  await notifyNewApplication(env, {
+    id: saved?.id || '',
+    reference: savedReference,
+    ...application,
+  });
+
+  sendJSON(res, 200, { ok: true, reference: savedReference });
 }
 
 /**
@@ -222,7 +235,7 @@ async function handleApplicantReply(req, res, env, body) {
 
   const lookup = await supabaseRequest(
     env,
-    `/rest/v1/recruitments?reference=eq.${encodeURIComponent(ref)}&select=id,status&limit=1`
+    `/rest/v1/recruitments?reference=eq.${encodeURIComponent(ref)}&select=id,reference,name,ign,status&limit=1`
   );
 
   if (lookup.status >= 400) {
@@ -274,11 +287,21 @@ async function handleApplicantReply(req, res, env, body) {
   });
 
   const saved = Array.isArray(inserted.data) ? inserted.data[0] : null;
+  const replyBody = saved?.body || text;
+
+  await notifyApplicantReply(env, {
+    id: row.id,
+    reference: row.reference || ref,
+    name: row.name || '',
+    ign: row.ign || '',
+    message: replyBody,
+  });
+
   sendJSON(res, 200, {
     ok: true,
     reply: {
       author: 'applicant',
-      body: saved?.body || text,
+      body: replyBody,
       createdAt: saved?.created_at || new Date().toISOString(),
     },
   });

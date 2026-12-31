@@ -22,7 +22,7 @@ const CONFIG = {
   TIMEZONE: 'Asia/Manila',
 
   /** Site URL (no trailing slash) — used for OG tags and sitemap */
-  SITE_URL: 'https://xivcommunity.gg',
+  SITE_URL: 'https://xivcommunity-site.vercel.app',
 };
 
 /** Fallback values, used if /data/config.json can't be loaded. */
@@ -33,7 +33,7 @@ const DEFAULT_LINKS = {
   reportUrl:    'https://discord.gg/xivcommunity',
   appealUrl:    'https://discord.gg/xivcommunity',
   suggestUrl:   'https://discord.gg/xivcommunity',
-  supportEmail: 'support@xivcommunity.gg',
+  supportEmail: 'xivcommunityinfo@gmail.com',
 };
 
 let runtimeLinks = null;

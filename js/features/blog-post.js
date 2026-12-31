@@ -7,6 +7,9 @@ import { fetchJSON } from '../utils/fetch-json.js';
 import { formatDate, readingTime, escapeHTML, postSlug } from '../utils/format.js';
 import { markdownToHTML } from '../utils/markdown.js';
 import { qs } from '../utils/dom.js';
+import CONFIG from '../config.js';
+
+const DEFAULT_OG_IMAGE = '/assets/brand/og.jpg';
 
 /**
  * Update a <meta> tag by name or property.
@@ -22,6 +25,62 @@ function setMeta(attr, value, content) {
     document.head.appendChild(el);
   }
   el.setAttribute('content', content);
+}
+
+/**
+ * Resolve a site-relative path against the canonical production URL.
+ * @param {string} siteUrl
+ * @param {string} path
+ * @returns {string}
+ */
+function absoluteUrl(siteUrl, path) {
+  const base = siteUrl.replace(/\/+$/, '');
+
+  try {
+    return new URL(path || DEFAULT_OG_IMAGE, `${base}/`).href;
+  } catch {
+    return `${base}${DEFAULT_OG_IMAGE}`;
+  }
+}
+
+/**
+ * Add or update BlogPosting structured data for search engines.
+ * @param {object} post
+ * @param {string} canonicalUrl
+ * @param {string} siteUrl
+ * @param {string} imageUrl
+ */
+function updateStructuredData(post, canonicalUrl, siteUrl, imageUrl) {
+  const id = 'post-structured-data';
+  let script = document.getElementById(id);
+
+  if (!script) {
+    script = document.createElement('script');
+    script.type = 'application/ld+json';
+    script.id = id;
+    document.head.appendChild(script);
+  }
+
+  script.textContent = JSON.stringify({
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt || '',
+    datePublished: post.date || undefined,
+    dateModified: post.date || undefined,
+    author: { '@type': 'Person', name: post.author || 'XIVCOMMUNITY' },
+    publisher: {
+      '@type': 'Organization',
+      name: 'XIVCOMMUNITY',
+      logo: {
+        '@type': 'ImageObject',
+        url: absoluteUrl(siteUrl, '/assets/brand/logo.png'),
+      },
+    },
+    mainEntityOfPage: { '@type': 'WebPage', '@id': canonicalUrl },
+    url: canonicalUrl,
+    image: [imageUrl],
+  });
 }
 
 /**
@@ -175,17 +234,20 @@ export async function initBlogPost() {
   }
 
   const post = posts[index];
-  const siteUrl = window.location.origin;
+  const siteUrl = String(CONFIG.SITE_URL || window.location.origin).replace(/\/+$/, '');
+  const canonicalUrl = `${siteUrl}/post?slug=${encodeURIComponent(slug)}`;
+  const imageUrl = absoluteUrl(siteUrl, post.cover || DEFAULT_OG_IMAGE);
 
   // Update document head
   document.title = `${post.title} — XIVCOMMUNITY`;
-  setMeta('name', 'description', post.excerpt);
+  setMeta('name', 'description', post.excerpt || '');
   setMeta('property', 'og:title', post.title);
-  setMeta('property', 'og:description', post.excerpt);
-  setMeta('property', 'og:url', `${siteUrl}/post.html?slug=${slug}`);
-  if (post.cover) setMeta('property', 'og:image', post.cover);
+  setMeta('property', 'og:description', post.excerpt || '');
+  setMeta('property', 'og:url', canonicalUrl);
+  setMeta('property', 'og:image', imageUrl);
   setMeta('name', 'twitter:title', post.title);
-  setMeta('name', 'twitter:description', post.excerpt);
+  setMeta('name', 'twitter:description', post.excerpt || '');
+  setMeta('name', 'twitter:image', imageUrl);
 
   // Set canonical link
   let canonical = document.querySelector('link[rel="canonical"]');
@@ -194,7 +256,8 @@ export async function initBlogPost() {
     canonical.setAttribute('rel', 'canonical');
     document.head.appendChild(canonical);
   }
-  canonical.setAttribute('href', `${siteUrl}/post.html?slug=${encodeURIComponent(slug)}`);
+  canonical.setAttribute('href', canonicalUrl);
+  updateStructuredData(post, canonicalUrl, siteUrl, imageUrl);
 
   renderHeader(post, siteUrl);
   renderCover(post);

@@ -4,7 +4,7 @@
 #
 #  DOMAIN NOTE — currently on the free Vercel URL:
 #    https://xivcommunity-site.vercel.app
-#  When you buy a domain later (e.g. xivcommunity.gg), update these two lines
+#  When you buy a domain later (e.g. your-new-domain.tld), update these two lines
 #  below AND the Authorization callback URL of the GitHub OAuth app:
 #    1. base_url: https://your-new-domain/api
 #    2. site_url: https://your-new-domain

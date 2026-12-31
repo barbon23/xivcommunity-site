@@ -40,12 +40,18 @@ and write nothing. Only the service role (used server-side) has access.
 2. Enter the officer email and a strong password.
 3. Tick **Auto Confirm User** so the account can sign in immediately.
 4. Open **Authentication → Sign In / Providers → Email** and turn off
-   **Allow new users to sign up**.
-5. Optionally set `ADMIN_EMAILS` in Vercel to the officer email(s), comma
-   separated. When set, the inbox rejects every other Supabase account even if
-   one is created by mistake.
+   **Allow new users to sign up**. This is the account-creation lockdown: with
+   it off, nobody can create a new Supabase Auth account using the public anon
+   key.
+5. Set `ADMIN_EMAILS` in Vercel to the officer email(s), comma separated. When
+   set, sign-in is rejected for every other Supabase account and the inbox API
+   checks the same allowlist on every request. Without it, any Supabase Auth
+   account could sign in (a one-time warning is written to the function logs).
 
 ## 4. Add Vercel environment variables
+
+A blank template with the same names is in
+[`.env.recruit.example`](../.env.recruit.example) (never commit real values).
 
 Open the Vercel project → **Settings → Environment Variables** and add these for
 Production (and Preview if you test there):
@@ -56,9 +62,11 @@ Production (and Preview if you test there):
 | `SUPABASE_SERVICE_ROLE_KEY` | Yes | Same page → **Project API keys → service_role** (click reveal) |
 | `SUPABASE_ANON_KEY` | Yes | Same page → **anon public**; used only for Auth calls on the server |
 | `IP_HASH_SALT` | Recommended | Any long random string; keeps stored IP hashes unique to this site |
-| `ADMIN_EMAILS` | Optional | Comma-separated officer emails allowed to open `/inbox.html` |
-| `TURNSTILE_SITE_KEY` | Optional | Cloudflare Turnstile widget site key |
-| `TURNSTILE_SECRET` | Optional | Cloudflare Turnstile secret key |
+| `ADMIN_EMAILS` | Recommended | Comma-separated officer emails allowed to sign in and open `/inbox.html` |
+| `TURNSTILE_SITE_KEY` | Optional | Cloudflare Turnstile widget site key (set with the secret to enable) |
+| `TURNSTILE_SECRET` | Optional | Cloudflare Turnstile secret key (set with the site key to enable) |
+| `DISCORD_WEBHOOK_URL` | Optional | Discord webhook URL for officer alerts (see section 7) |
+| `SITE_URL` | Optional | Public site URL for links in Discord alerts; defaults to `https://xivcommunity-site.vercel.app` |
 
 Mark the service role key and Turnstile secret as **Sensitive**. Then trigger a
 redeploy (push a commit or use **Deployments → Redeploy**) so the functions pick
@@ -84,13 +92,36 @@ If the form says it is not connected, `SUPABASE_URL` or
 
 ## 6. Cloudflare Turnstile (optional)
 
-Turnstile is free and only activates when **both** Turnstile variables are set.
-If `TURNSTILE_SECRET` is empty the server skips verification, so the form works
-before you configure it.
+Turnstile is free and only activates when **both** `TURNSTILE_SITE_KEY` and
+`TURNSTILE_SECRET` are set. If either is missing, verification is skipped and
+the form keeps working; a half-configured setup logs a warning instead of
+silently blocking every submission.
 
 1. In the Cloudflare dashboard open **Turnstile → Add site**.
-2. Add the production hostname (`xivcommunity.gg`) and any preview hostnames.
+2. Add the production hostname (`xivcommunity-site.vercel.app`) and any preview
+   hostnames (or your custom domain later).
 3. Copy the site key and secret key into the two Vercel variables and redeploy.
+
+## 7. Discord officer alerts (optional)
+
+Add `DISCORD_WEBHOOK_URL` in Vercel and redeploy to get a Discord message when
+a new application arrives or an applicant sends a follow-up.
+
+1. In Discord open the officer channel → **Edit Channel → Integrations →
+   Webhooks → New Webhook**.
+2. Copy the webhook URL and add it in Vercel as `DISCORD_WEBHOOK_URL` (mark it
+   as **Sensitive** if you like). It must start with
+   `https://discord.com/api/webhooks/` (Discord's webhook URL format).
+3. Redeploy. Submit a test application and confirm the alert appears with the
+   reference, IGN, CODM UID, applicant details, message preview, and a link
+   that opens the thread in `/inbox#thread=...`.
+
+Alerts are best-effort: the webhook call has a 3 second timeout, failures are
+logged (`[recruit] discord webhook failed`) but never fail or delay an
+application/reply beyond that timeout, and `allowed_mentions` is disabled so
+applicant-supplied text cannot ping `@everyone` or roles. Staff replies do not
+trigger alerts. Set the optional `SITE_URL` variable if you move to a custom
+domain so alert links point there.
 
 ## Limits and behaviour
 
@@ -115,6 +146,11 @@ before you configure it.
   the applicant.
 - **Raw IP addresses are never stored**, only a salted SHA-256 hash used for the
   rate limit.
+- **Officer alerts:** new applications and applicant follow-ups post to Discord
+  when `DISCORD_WEBHOOK_URL` is set; staff replies do not trigger alerts.
+- **Login allowlist and signups:** with `ADMIN_EMAILS` set, both sign-in and the
+  inbox API reject other Supabase accounts. Keep **Allow new users to sign up**
+  disabled in Supabase Auth as the first line of defense.
 - **Free tier:** 500 MB database and 50,000 monthly active auth users, far above
   what a clan inbox needs.
 
@@ -127,15 +163,16 @@ highest-value additions if the clan wants more automation:
    (Resend free tier: 100 emails/day, or Supabase Edge Functions + SMTP). Add an
    optional email field to the application, store it, and trigger on staff reply.
    This is the single biggest improvement for applicants who close the tab.
-2. **Turnstile + disabled signups.** Both are already supported; turn them on in
-   production. They are the cheapest protection against spam applications and
-   stray admin accounts.
+2. **Turnstile + disabled signups.** Both are supported and documented above;
+   finish those dashboard steps in production if they are not enabled yet. They
+   are the cheapest protection against spam applications and stray admin accounts.
 3. **Applicant email on file.** Even without notifications, an email lets officers
    recover a lost reference code or follow up outside the chat.
 4. **Pagination / archive.** The inbox loads the latest 100 applications. Add an
    "Archived" filter or cursor pagination once the clan passes that volume.
-5. **Custom domain.** Point `xivcommunity.gg` at the Vercel project so shared
-   thread links use the branded domain instead of `*.vercel.app`.
+5. **Custom domain.** Point a branded domain at the Vercel project and update
+   `SITE_URL`, canonical tags, and `admin/config.yml` so shared thread links use
+   that domain instead of `*.vercel.app`.
 
 ## Troubleshooting
 
@@ -143,9 +180,11 @@ highest-value additions if the clan wants more automation:
 |---|---|
 | Form: "not connected yet" | Supabase env vars missing, or no redeploy after adding them |
 | Inbox: wrong email or password | User not created, or email not confirmed (tick Auto Confirm) |
+| Inbox: "This account is not authorized" | Email is not in `ADMIN_EMAILS`; add it comma-separated and redeploy |
 | `401 unauthorized` in the inbox | Session expired and refresh failed; sign out and in again |
 | `list-failed` / `save-failed` | SQL schema not run, or wrong service role key |
-| Turnstile never appears | `TURNSTILE_SITE_KEY` missing, or hostname not allowed in Cloudflare |
+| Turnstile never appears | Both `TURNSTILE_SITE_KEY` and `TURNSTILE_SECRET` must be set, or the hostname is not allowed in Cloudflare |
+| Discord alerts not arriving | `DISCORD_WEBHOOK_URL` missing/invalid, or check function logs for `[recruit] discord webhook` |
 | "Welcome back" card missing | `localStorage` cleared, private browsing, or a different device/browser |
 | Unread dots do not match another officer | Run the UID/read-state migration so `staff_read_at` is shared; without it seen state is per browser |
 | Inbox opens "Could not open that application" | Stale `#thread=…` link; click **Back to inbox** and reopen it |

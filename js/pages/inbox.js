@@ -257,9 +257,15 @@ function initLogin() {
 
       if (!response.ok || !data.ok) {
         if (error) {
-          error.textContent = data.error === 'not-configured'
-            ? 'The backend is not configured yet. Add the Supabase environment variables in Vercel.'
-            : 'Wrong email or password.';
+          if (data.error === 'not-configured') {
+            error.textContent = 'The backend is not configured yet. Add the Supabase environment variables in Vercel.';
+          } else if (data.error === 'forbidden') {
+            error.textContent = 'This account is not authorized to access the officer inbox.';
+          } else if (data.error === 'server-error') {
+            error.textContent = 'Could not sign in right now. Please try again.';
+          } else {
+            error.textContent = 'Wrong email or password.';
+          }
           error.hidden = false;
         }
         return;
