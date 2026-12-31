@@ -3,7 +3,7 @@
     "eyebrow": "𝗞𝗔𝗧𝗢𝗥𝗦𝗘 𝗖𝗢𝗠𝗠𝗨𝗡𝗜𝗧𝗬",
     "heading": "𝐓𝐇𝐄 𝐏𝐔𝐁𝐋𝐈𝐂 𝐄𝐍𝐄𝐌𝐘 𝐗𝐈𝐕",
     "sub": "The most hated community, yet only the real ones remained.\n\nThrough the hate, the issues, the chaos, the victories, the losses, and every challenge along the way, XIV still stands.\n\nThis community was never about being the biggest or having the most members.\n\nIt’s about the ones who chose to stand with XIV through it all.",
-    "phoneImage": "/assets/screens/What is XIV Community.png",
+    "phoneImage": "/assets/screens/What is XIV Community.webp",
     "phoneAlt": "𝐓𝐇𝐄 𝐏𝐔𝐁𝐋𝐈𝐂 𝐄𝐍𝐄𝐌𝐘 𝐗𝐈𝐕",
     "mascot": "/assets/brand/artery.webp",
     "socialProofSub": "𝙉𝙊𝙏 𝘽𝙐𝙄𝙇𝙏 𝘽𝙔 𝙊𝙉𝙀, 𝘽𝙐𝙏 𝘾𝘼𝙍𝙍𝙄𝙀𝘿 𝘽𝙔 𝙈𝘼𝙉𝙔.",
@@ -28,39 +28,39 @@
         "num": "𝟬𝟭",
         "title": "𝗣𝗟𝗔𝗬 𝗪𝗜𝗧𝗛 𝗫𝗜𝗩",
         "desc": "Whether you're playing for fun or aiming for the top, XIV gives you the chance to connect with fellow players. Find new teammates, make friends, enjoy casual matches, or team up for ranked games. If you're grinding for leaderboard rankings or aiming for higher weapon scores, you can find players in XIV who share the same goals.",
-        "image": "/assets/1.png",
+        "image": "/assets/1.webp",
         "alt": "Clan squad gameplay"
       },
       {
         "num": "𝟬𝟮",
         "title": "𝗫𝗜𝗩 𝗔𝗖𝗛𝗜𝗘𝗩𝗘𝗠𝗘𝗡𝗧𝗦",
         "desc": "What makes XIV stand out is the drive of its members to keep improving and pushing their limits. Many actively pursue their spots on the server leaderboards and weapon rankings, while a strong number of competitive players continue to test their skills in tournaments, scrims, and other competitions.",
-        "image": "/assets/ZF.jpg",
+        "image": "/assets/ZF.webp",
         "alt": "Tournament scoreboard"
       },
       {
         "num": "𝟬𝟯",
         "title": "𝗟𝗜𝗙𝗘 𝗜𝗡 𝗫𝗜𝗩",
         "desc": "XIV is more than just a community, it's a bond built beyond the game. Different personalities, shared memories, and friendships that grow stronger over time. XIV members are strong, loyal, and always ready to stand up for and protect one another, both in and outside the game.",
-        "image": "/assets/825312008_1821305669059535_8990058737504702520_n.jpg",
+        "image": "/assets/825312008_1821305669059535_8990058737504702520_n.webp",
         "alt": "Rank screen showing Legendary tier"
       }
     ]
   },
   "marquee": {
     "row1": [
-      "/assets/860842778_1654311052803717_8785823097839897942_n.jpg",
+      "/assets/860842778_1654311052803717_8785823097839897942_n.webp",
       "/assets/screens/shot-02.webp",
-      "/assets/863562484_937987985814452_7285186948096327704_n.png",
-      "/assets/858006179_2176064683261263_5310111113194231204_n.jpg",
-      "/assets/Screenshot 2026-11-10 064159.png"
+      "/assets/863562484_937987985814452_7285186948096327704_n.webp",
+      "/assets/858006179_2176064683261263_5310111113194231204_n.webp",
+      "/assets/Screenshot 2026-11-10 064159.webp"
     ],
     "row2": [
-      "/assets/793580361_1083650080780835_7456846686736400167_n.jpg",
-      "/assets/795552813_1713105513281584_1721186774100646194_n.jpg",
-      "/assets/796235201_999182619807106_2435076532480669746_n.jpg",
-      "/assets/763308319_1634696345333264_3725429107538675641_n.jpg",
-      "/assets/859007223_1361070102568835_1954044686395744162_n.png"
+      "/assets/793580361_1083650080780835_7456846686736400167_n.webp",
+      "/assets/795552813_1713105513281584_1721186774100646194_n.webp",
+      "/assets/796235201_999182619807106_2435076532480669746_n.webp",
+      "/assets/763308319_1634696345333264_3725429107538675641_n.webp",
+      "/assets/859007223_1361070102568835_1954044686395744162_n.webp"
     ]
   },
   "sections": {
